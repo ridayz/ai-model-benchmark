@@ -58,7 +58,10 @@ function price(v) {
 
 async function api(path, options = {}) {
   const opts = { ...options };
+  const timeoutMs = opts.timeoutMs ?? 30000;
+  delete opts.timeoutMs;
   if (opts.body) opts.headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+  if (!opts.signal) opts.signal = AbortSignal.timeout(timeoutMs);
   const res = await fetch(path, opts);
   let data;
   try {
@@ -452,12 +455,12 @@ function modelCard(m, i) {
     <td><span class="pill ${rarity.cls}">${rarity.label}</span></td>
     <td class="col-num">${fmt(m.context)}</td>
     <td class="col-num">${fmt(m.maxOutput)}</td>
-    <td class="col-caps">
+    <td class="col-caps"><div class="cap-group">
       ${capPill(m.tools, "Tool", "fa-screwdriver-wrench")}
       ${capPill(m.reasoning, "Reason", "fa-brain")}
       ${capPill(m.vision, "Vision", "fa-eye")}
       ${capPill(m.audio, "Audio", "fa-headphones")}
-    </td>
+    </div></td>
   </tr>`;
 }
 
@@ -548,20 +551,21 @@ async function runBenchmark() {
 
   const btn = $("btnRun");
   const progress = $("benchProgress");
-  setBusy(btn, true, "Berjalan…");
+  setBusy(btn, true, "Mengetes…");
   progress.classList.remove("d-none");
   const bar = $("benchProgressBar");
   bar.style.transform = "scaleX(0)";
   let width = 0;
   const timer = setInterval(() => {
-    width = Math.min(88, width + 3);
+    width = Math.min(92, width + (width < 60 ? 3 : width < 80 ? 1 : 0.4));
     bar.style.transform = `scaleX(${width / 100})`;
-    $("benchProgressText").textContent = `Menguji ${ids.length} model…`;
-  }, 350);
+    $("benchProgressText").textContent = `Menguji ${ids.length} model… masih berjalan`;
+  }, 500);
 
   try {
     const data = await api("/api/benchmark", {
       method: "POST",
+      timeoutMs: 300000,
       body: JSON.stringify({ items: ids.map(parseKey), prompt, keywords }),
     });
     state.results = data;
@@ -572,7 +576,10 @@ async function runBenchmark() {
     );
     showPanel("hasil");
   } catch (err) {
-    showAlert("danger", `Benchmark gagal: ${err.message}`, 9000);
+    const msg = err?.name === "TimeoutError"
+      ? "Benchmark timeout (terlalu lama). Coba kurangi jumlah model atau cek koneksi provider."
+      : `Benchmark gagal: ${err.message}`;
+    showAlert("danger", msg, 9000);
   } finally {
     clearInterval(timer);
     bar.style.transform = "scaleX(1)";
