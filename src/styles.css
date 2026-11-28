@@ -148,11 +148,10 @@ label,.font-weight-bold{color:var(--text)}
 .log-table tbody tr.is-selected{background:rgba(200,255,0,.04)}
 .log-table tbody tr:last-child td{border-bottom:0}
 .log-table .col-check{width:52px;text-align:center}
-.log-table .col-model{min-width:320px;white-space:normal}
+.log-table td.col-model{min-width:320px;white-space:normal}
 .log-table .col-provider{min-width:170px}
-.log-table .col-num{font-family:var(--font-mono);font-size:12px;color:#d7dadc;font-variant-numeric:tabular-nums}
-.log-table .col-caps{width:240px;min-width:200px;white-space:normal}
-.log-table td.col-caps{white-space:normal}
+.log-table td.col-num{font-family:var(--font-mono);font-size:12px;color:#d7dadc;font-variant-numeric:tabular-nums}
+.log-table td.col-caps{width:240px;min-width:200px;white-space:normal}
 .cap-group{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .model-name{font-weight:500;color:var(--text);line-height:1.4;font-size:14px}
 .model-id-sub{display:block;font-family:var(--font-mono);font-size:11px;color:var(--dim);margin-top:4px;word-break:break-all;line-height:1.4}
