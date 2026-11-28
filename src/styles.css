@@ -276,3 +276,20 @@ hr{border-color:var(--line)}
 }
 @media (max-width:575px){.result-stats{grid-template-columns:1fr}.breakdown{grid-template-columns:1fr}.topbar-right .agent-select{min-width:140px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* force-dark overrides against SB Admin */
+body,#wrapper,#wrapper #content-wrapper,#content-wrapper,#content,#wrapper #content,.container-fluid,.sticky-footer,footer{background:var(--bg)!important;background-color:var(--bg)!important;color:var(--text)!important}
+.bg-white,.bg-light,.card,.card-header,.card-body,.modal-content,.dropdown-menu,.list-group-item{background-color:transparent!important;color:var(--text)!important}
+.table,.table td,.table th,.table thead th{background-color:transparent!important;color:var(--text)!important}
+.table thead th{background-color:var(--bg-soft)!important;color:var(--muted)!important}
+.form-control,.custom-select,.input-group-text,select.form-control,textarea.form-control{background-color:var(--bg-soft)!important;color:var(--text)!important;border-color:var(--line)!important}
+.alert{background-color:var(--bg-raised)!important;color:var(--text)!important;border-color:var(--line)!important}
+.alert-danger{background-color:rgba(255,107,123,.1)!important;color:#ff9aa5!important;border-color:rgba(255,107,123,.25)!important}
+.alert-success{background-color:rgba(65,209,143,.1)!important;color:#8de0b8!important;border-color:rgba(65,209,143,.25)!important}
+.text-dark,.text-body,.text-gray-900{color:var(--text)!important}
+.dropdown-item{color:var(--text)!important}.dropdown-item:hover{background:var(--bg-hover)!important}
+.popover,.tooltip-inner{background:var(--bg-raised)!important;color:var(--text)!important}
+
+#alertBox .alert-danger,.alert.alert-danger{background-color:rgba(255,107,123,.1)!important;color:#ff9aa5!important;border-color:rgba(255,107,123,.25)!important}
+#alertBox .alert-success,.alert.alert-success{background-color:rgba(65,209,143,.1)!important;color:#8de0b8!important;border-color:rgba(65,209,143,.25)!important}
+.badge-secondary{background:rgba(252,252,254,.08)!important;color:var(--muted)!important}
