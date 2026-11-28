@@ -167,7 +167,7 @@ label,.font-weight-bold{color:var(--text)}
 .log-empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:var(--r)}
 
 /* bench bar */
-.bench-bar{position:sticky;top:0;z-index:20;background:rgba(3,8,10,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.bench-bar{position:sticky;top:73px;z-index:20;background:rgba(3,8,10,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
 .bench-params summary{cursor:pointer;color:var(--muted);font-size:12px}
 .bench-params[open] summary{color:var(--text);margin-bottom:8px}
 
@@ -264,18 +264,70 @@ hr{border-color:var(--line)}
 .price-free{color:var(--ok)!important}
 .empty-state-icon{font-size:28px;color:#2a3338;margin-bottom:10px}
 
+/* layout hardening */
+img,svg,video,canvas{max-width:100%;height:auto}
+#content-wrapper,#content,.container-fluid,.card,.card-body,.page-panel{min-width:0;max-width:100%}
+.topbar-right{min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-topbar{gap:12px}
+.card-header{gap:10px}
+.btn-group{flex-wrap:wrap}
+.btn-group-sm .btn{flex:0 0 auto}
+.model-search{width:min(220px,100%)}
+.sort-select{width:min(180px,100%)}
+.log-table-wrap,.table-responsive{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+.log-table{min-width:760px}
+.arena-roster{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.arena-bar{flex-wrap:wrap}
+.arena-bar-main{min-width:0;flex:1 1 260px}
+.bench-bar .d-flex{min-width:0}
+.bench-params{max-width:100%}
+.bench-params .form-row{margin-left:0;margin-right:0}
+#resultTable{min-width:720px}
+
 /* responsive */
-@media (max-width:991px){.result-stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:991px){
+  .result-stats{grid-template-columns:repeat(2,1fr)}
+  .topbar-api-btn{padding:5px 8px}
+}
 @media (max-width:767px){
-  .app-sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .2s var(--ease);width:240px}
+  .app-sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .2s var(--ease);width:min(240px,calc(100vw - 24px))}
   body.sidebar-toggled .app-sidebar{transform:translateX(0)}
-  .app-topbar{padding:12px 16px}
+  .app-topbar{padding:12px 16px;flex-wrap:wrap}
+  .topbar-left{flex:1 1 auto}
+  .topbar-right{width:100%;justify-content:flex-start}
   .topbar-icon-btn{display:inline-grid;place-items:center}
   .topbar-agent-label,.topbar-api-btn{display:none}
+  .agent-select{min-width:0;width:100%;max-width:100%}
+  .topbar-agent{width:100%}
   .container-fluid{padding:16px}
   .result-stats{grid-template-columns:1fr 1fr}
+  .card-header{align-items:flex-start!important}
+  .card-header .d-flex{width:100%}
+  .model-search,.sort-select{width:100%;max-width:100%}
+  .bench-bar{position:static}
 }
-@media (max-width:575px){.result-stats{grid-template-columns:1fr}.breakdown{grid-template-columns:1fr}.topbar-right .agent-select{min-width:140px}}
+@media (max-width:575px){
+  .container-fluid{padding:12px}
+  .app-topbar{padding:10px 12px}
+  .topbar-title{font-size:18px}
+  .result-stats{grid-template-columns:1fr}
+  .breakdown{grid-template-columns:1fr}
+  .bench-bar{padding:10px}
+  .bench-bar .btn-group{width:100%}
+  .bench-bar .btn-group .btn{flex:1 1 auto}
+  .bench-bar #btnRun{width:100%}
+  .log-table th,.log-table td{padding:8px 10px}
+  .arena-roster{grid-template-columns:1fr}
+  .charcard-attrs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .charcard-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:400px){
+  .charcard-frame{padding:12px}
+  .charcard-head{padding-right:30px}
+  .charcard-level b{font-size:18px}
+  .stat-value{font-size:20px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* force-dark overrides against SB Admin */
