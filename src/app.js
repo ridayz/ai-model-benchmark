@@ -742,17 +742,17 @@ function renderResults() {
         <div class="card-body p-3">
           ${
             r.ok
-              ? `<div class="mb-2">
+              ? `<div class="metric-row mb-2">
                    <span class="metric-pill">Skor ${r.score}</span>
                    <span class="metric-pill">${fmt(r.latencyMs)} ms</span>
                    <span class="metric-pill ${tokenClass}">${fmt(r.totalTokens)} token · ${esc(r.tokenLabel)}</span>
                    <span class="metric-pill">${fmt(r.tokensPerSec)} tok/s</span>
-                   <span class="metric-pill">${esc(r.finishReason || "finish ?")}</span>
+                   <span class="metric-pill">${esc(r.finishReason || "finish -")}</span>
                  </div>
                  <div class="breakdown mb-3">
-                   <div>Kualitas <b>${pct(r.quality)}</b><small>${(r.hits || []).length} kata kunci terpenuhi</small></div>
-                   <div>Kecepatan <b>${pct(r.speed)}</b><small>patokan penuh &lt; 60 detik</small></div>
-                   <div>Efisiensi <b>${pct(r.efficiency)}</b><small>patokan penuh &lt; 4000 token</small></div>
+                   <div class="breakdown-item"><div class="breakdown-head"><span>Kualitas</span><b>${pct(r.quality)}</b></div><small>${(r.hits || []).length} kata kunci terpenuhi</small></div>
+                   <div class="breakdown-item"><div class="breakdown-head"><span>Kecepatan</span><b>${pct(r.speed)}</b></div><small>patokan penuh &lt; 60 detik</small></div>
+                   <div class="breakdown-item"><div class="breakdown-head"><span>Efisiensi</span><b>${pct(r.efficiency)}</b></div><small>patokan penuh &lt; 4000 token</small></div>
                  </div>
                  ${(r.missing || []).length ? `<div class="small text-muted mb-2">Kata kunci terlewat: ${esc(r.missing.join(", "))}</div>` : ""}
                  <div class="answer-box">${esc(r.text)}</div>`

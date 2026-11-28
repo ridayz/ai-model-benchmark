@@ -252,9 +252,14 @@ label,.font-weight-bold{color:var(--text)}
 
 /* detail answer */
 .answer-box{max-height:240px;overflow:auto;background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.55 var(--font-mono);white-space:pre-wrap;word-break:break-word;color:#d7dadc}
-.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.breakdown b{font-family:var(--font-mono);color:var(--text)} .breakdown small{color:var(--muted)}
-.metric-pill{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(252,252,254,.06);color:#d7dadc;font:12px var(--font-mono);margin:0 4px 4px 0}
+.breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.breakdown-item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(252,252,254,.02);min-width:0}
+.breakdown-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.breakdown-head span{font-size:12px;color:var(--muted);font-weight:500}
+.breakdown-head b{font-family:var(--font-mono);font-size:14px;color:var(--text);line-height:1.2}
+.breakdown-item small{display:block;font-size:11px;line-height:1.4;color:var(--dim)}
+.metric-row{display:flex;flex-wrap:wrap;gap:6px}
+.metric-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;background:rgba(252,252,254,.06);color:#d7dadc;font:12px/1.4 var(--font-mono);white-space:nowrap}
 .metric-pill.good{color:var(--ok);background:rgba(65,209,143,.1)} .metric-pill.mid{color:var(--warn);background:rgba(255,191,71,.1)} .metric-pill.bad{color:var(--bad);background:rgba(255,107,123,.1)}
 
 /* misc */
