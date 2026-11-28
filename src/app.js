@@ -684,7 +684,7 @@ function renderResults() {
   $("resultContent").classList.remove("d-none");
 
   const agentLabel = data.agent?.name || data.agent?.provider || (data.agents > 1 ? `${data.agents} agen` : "Agent");
-  $("arenaSummary").innerHTML = `${results.length} petarung · <b>${okCount}</b> menang${
+  $("arenaSummary").innerHTML = `${results.length} model · <b>${okCount}</b> sukses${
     results.length - okCount ? ` · <b class="ko">${results.length - okCount}</b> KO` : ""
   } · ${(Number(data.durationMs || 0) / 1000).toFixed(1)} detik · ${esc(agentLabel)}`;
 
@@ -692,7 +692,7 @@ function renderResults() {
 
   const roster = results.filter((r) => r !== best);
   $("arenaRoster").innerHTML = roster.length
-    ? `<div class="arena-roster-head"><span>Roster</span><b>${roster.length} petarung</b></div>` +
+    ? `<div class="arena-roster-head"><span>Peringkat</span><b>${roster.length} model</b></div>` +
       roster.map((r, i) => charSheet(r, i + 1)).join("")
     : "";
 
