@@ -319,61 +319,131 @@ function visibleModels() {
   return list;
 }
 
-function capBadge(label, on, kind = "") {
-  return `<span class="cap-badge ${on ? kind : "cap-off"}">${on ? "✓" : "–"} ${esc(label)}</span>`;
+/* ── Kartu karakter ala MMORPG ─────────────────────────────── */
+const CHAR_ROLES = [
+  { key: "vision", label: "Oracle", icon: "fa-eye" },
+  { key: "reasoning", label: "Sage", icon: "fa-brain" },
+  { key: "tools", label: "Artificer", icon: "fa-screwdriver-wrench" },
+  { key: "audio", label: "Bard", icon: "fa-headphones" },
+];
+const CHAR_SLOTS = [
+  { key: "tools", label: "Tool", icon: "fa-screwdriver-wrench" },
+  { key: "reasoning", label: "Reason", icon: "fa-brain" },
+  { key: "vision", label: "Vision", icon: "fa-eye" },
+  { key: "audio", label: "Audio", icon: "fa-headphones" },
+];
+
+function charRole(m) {
+  const role = CHAR_ROLES.find((r) => m && m[r.key]);
+  return role || { label: "Duelist", icon: "fa-khanda" };
+}
+
+function charHash(id) {
+  const s = String(id || "");
+  let h = 0;
+  for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) % 360;
+  return h;
+}
+
+function charInitials(id) {
+  const slug = String(id || "?").split("/").pop().replace(/:.*$/, "");
+  const parts = slug.split(/[-_.\s]+/).filter(Boolean);
+  const raw = parts.length > 1 ? parts[0][0] + parts[1][0] : slug.slice(0, 2);
+  return (raw || "AI").toUpperCase();
+}
+
+function charLevel(m) {
+  const c = Number(m?.context) || 0;
+  if (c >= 1000000) return 90;
+  if (c >= 500000) return 80;
+  if (c >= 200000) return 70;
+  if (c >= 100000) return 60;
+  if (c >= 32000) return 45;
+  if (c >= 8000) return 30;
+  return 20;
+}
+
+function charRarity(m) {
+  if (m?.free) return { key: "free", label: "GRATIS" };
+  if (m?.pricing?.known) return { key: "paid", label: "BERBAYAR" };
+  return { key: "unknown", label: "HARGA ?" };
+}
+
+function barRow(label, percent, display, kind) {
+  const p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  return `<div class="bar bar-${kind}">
+    <div class="bar-head"><span>${esc(label)}</span><b>${esc(display)}</b></div>
+    <div class="bar-track"><i class="bar-fill" style="width:${p}%"></i></div>
+  </div>`;
+}
+
+function charPortrait(id, icon) {
+  return `<div class="charcard-portrait" aria-hidden="true"><span>${esc(charInitials(id))}</span><i class="fas ${icon}"></i></div>`;
+}
+
+function charSlots(m) {
+  return CHAR_SLOTS.map((s) => {
+    const on = Boolean(m && m[s.key]);
+    return `<span class="slot ${on ? "slot-on" : "slot-off"}" title="${esc(s.label)} ${on ? "aktif" : "tidak tersedia"}">
+      <i class="fas ${s.icon}" aria-hidden="true"></i><span>${esc(s.label)}</span>
+    </span>`;
+  }).join("");
 }
 
 function modelCard(m, i) {
   const key = itemKey(m);
   const checked = state.selected.has(key);
-  const agentBadge =
-    m.agent?.name || m.agent?.provider || state.agent?.name || state.agent?.provider || "Agent";
-  const freeBadge = m.free
-    ? '<span class="badge badge-success">GRATIS</span>'
-    : m.pricing.known
-      ? '<span class="badge badge-secondary">BERBAYAR</span>'
-      : '<span class="badge badge-warning">HARGA ?</span>';
+  const role = charRole(m);
+  const rarity = charRarity(m);
+  const agent = m.agent?.name || m.agent?.provider || state.agent?.name || state.agent?.provider || "Agent";
+  const ctxPct = ((Number(m.context) || 0) / 1000000) * 100;
+  const outPct = ((Number(m.maxOutput) || 0) / 100000) * 100;
   const modalities = (m.inputModalities || []).join(", ") || "teks";
   return `
-  <div class="col-xl-4 col-lg-6 mb-4">
-    <div class="card model-card shadow-sm ${checked ? "selected" : ""}" data-key="${esc(key)}">
-      <div class="card-header py-2 d-flex justify-content-between align-items-center gap-2">
-        <span class="text-xs font-weight-bold text-primary text-uppercase text-truncate" style="max-width:42%">${esc(m.provider)}</span>
-        <span class="badge agent-badge text-truncate">${esc(agentBadge)}</span>
-        ${freeBadge}
-      </div>
-      <div class="card-body p-3">
-        <div class="form-check mb-1">
-          <input class="form-check-input model-check" type="checkbox" id="chk-${i}" data-key="${esc(key)}" ${checked ? "checked" : ""}>
-          <label class="form-check-label font-weight-bold text-gray-800" for="chk-${i}">${esc(m.name)}</label>
+  <div class="col-xxl-3 col-xl-4 col-lg-6 mb-4">
+    <article class="model-card charcard rarity-${rarity.key} ${checked ? "is-picked" : ""}" data-key="${esc(key)}" style="--hue:${charHash(m.id)}">
+      <div class="charcard-frame">
+        <span class="charcard-corner tl" aria-hidden="true"></span>
+        <span class="charcard-corner tr" aria-hidden="true"></span>
+        <span class="charcard-corner bl" aria-hidden="true"></span>
+        <span class="charcard-corner br" aria-hidden="true"></span>
+        <header class="charcard-head">
+          ${charPortrait(m.id, role.icon)}
+          <div class="charcard-ident">
+            <span class="charcard-provider">${esc(m.provider)}</span>
+            <h3 class="charcard-name" title="${esc(m.id)}">${esc(m.name)}</h3>
+            <span class="charcard-role"><i class="fas ${role.icon}" aria-hidden="true"></i>${esc(role.label)} · ${esc(agent)}</span>
+          </div>
+          <div class="charcard-level"><span>LVL</span><b>${charLevel(m)}</b></div>
+        </header>
+        <div class="charcard-rarity">${esc(rarity.label)}</div>
+        <div class="charcard-bars">
+          ${barRow("HP Konteks", ctxPct, fmt(m.context), "hp")}
+          ${barRow("SP Output", outPct, fmt(m.maxOutput), "sp")}
         </div>
-        <div class="model-id text-muted text-truncate" title="${esc(m.id)}">${esc(m.id)}</div>
-        <div class="mt-2">
-          ${capBadge("Tool call", m.tools)}
-          ${capBadge("Reasoning", m.reasoning)}
-          ${capBadge("Vision", m.vision, "cap-vision")}
-          ${capBadge("Audio", m.audio, "cap-audio")}
+        <div class="charcard-slots">${charSlots(m)}</div>
+        <div class="charcard-foot">
+          <label class="charcard-pick">
+            <input class="model-check" type="checkbox" id="chk-${i}" data-key="${esc(key)}" ${checked ? "checked" : ""}>
+            <span><i class="fas fa-crosshairs" aria-hidden="true"></i> Pilih</span>
+          </label>
+          <span class="charcard-tag" title="${esc(m.id)}">${esc(m.id)}</span>
         </div>
-        <div class="model-meta small mt-2">
-          <span>Konteks <b>${fmt(m.context)}</b></span>
-          <span>Output <b>${fmt(m.maxOutput)}</b></span>
-          <span>Input <b>${esc(modalities)}</b></span>
-        </div>
-        <details class="mt-2">
-          <summary>Detail kemampuan &amp; harga</summary>
+        <details class="charcard-details">
+          <summary>Status lengkap</summary>
           <div class="detail-list">
             <div><b>ID:</b> ${esc(m.id)}</div>
-            <div><b>Agen:</b> ${esc(agentBadge)}</div>
+            <div><b>Agen:</b> ${esc(agent)}</div>
             <div><b>Provider:</b> ${esc(m.provider)} · <b>Dibuat:</b> ${m.created ? esc(new Date(m.created * 1000).toLocaleDateString("id-ID")) : "—"}</div>
             <div><b>Harga prompt:</b> <span class="${m.free ? "price-free" : ""}">${esc(price(m.pricing?.prompt))}</span> · <b>output:</b> <span class="${m.free ? "price-free" : ""}">${esc(price(m.pricing?.completion))}</span> / 1M token</div>
             <div><b>Status:</b> ${esc(m.freeReason || "—")} · <b>Sumber:</b> ${esc(m.capabilitySource || "endpoint")}${m.enriched ? " · diperluas" : ""}</div>
-            <div><b>Output:</b> ${esc((m.outputModalities || []).join(", ") || "teks")} · <b>Knowledge:</b> ${esc(m.knowledge || "—")}</div>
+            <div><b>Input:</b> ${esc(modalities)} · <b>Output:</b> ${esc((m.outputModalities || []).join(", ") || "teks")} · <b>Knowledge:</b> ${esc(m.knowledge || "—")}</div>
             <div><b>Parameter:</b> ${esc((m.parameters || []).join(", ") || "—")}</div>
             ${m.description ? `<div><b>Deskripsi:</b> ${esc(m.description)}</div>` : ""}
           </div>
         </details>
       </div>
-    </div>
+    </article>
   </div>`;
 }
 
@@ -501,73 +571,124 @@ async function runBenchmark() {
   }
 }
 
-function scoreRow(label, value, extraClass = "") {
+/* ── Hasil uji: papan petarung ala MMORPG ──────────────────── */
+function arenaRank(score, ok) {
+  if (!ok) return { key: "ko", label: "KO" };
+  const s = Number(score) || 0;
+  if (s >= 93) return { key: "s", label: "S" };
+  if (s >= 85) return { key: "a", label: "A" };
+  if (s >= 70) return { key: "b", label: "B" };
+  if (s >= 50) return { key: "c", label: "C" };
+  return { key: "d", label: "D" };
+}
+
+function resultMeta(r) {
+  return state.models.find((m) => m.id === r.id) || {};
+}
+
+function charSheet(r, index, { leader = false } = {}) {
+  const meta = resultMeta(r);
+  const rank = arenaRank(r.score, r.ok);
+  const role = charRole(meta);
+  const agent = r.agent?.name || r.agent?.provider || "Agent";
+  const rarity = meta.free ? "free" : meta.pricing?.known ? "paid" : "unknown";
+  const hits = r.hits || [];
+  const missing = r.missing || [];
+  const skills = r.ok
+    ? [
+        ...hits.map((k) => `<span class="skill"><i class="fas fa-check" aria-hidden="true"></i>${esc(k)}</span>`),
+        ...missing.map(
+          (k) => `<span class="skill skill-locked"><i class="fas fa-lock" aria-hidden="true"></i>${esc(k)}</span>`,
+        ),
+      ].join("")
+    : `<span class="skill skill-locked"><i class="fas fa-skull" aria-hidden="true"></i>${esc(r.error || "tidak ada jawaban")}</span>`;
+
+  const bars = r.ok
+    ? [
+        barRow("HP Kualitas", (r.quality || 0) * 100, pct(r.quality), "hp"),
+        barRow("MP Efisiensi", (r.efficiency || 0) * 100, pct(r.efficiency), "mp"),
+        barRow("AGI Kecepatan", (r.speed || 0) * 100, pct(r.speed), "sp"),
+      ].join("")
+    : [
+        barRow("HP Kualitas", 0, "0%", "hp"),
+        barRow("MP Efisiensi", 0, "0%", "mp"),
+        barRow("AGI Kecepatan", 0, "0%", "sp"),
+      ].join("");
+
   return `
-    <div class="score-bar-row">
-      <div class="score-bar-head"><span>${esc(label)}</span><b>${pct(value)}</b></div>
-      <div class="score-bar-track"><div class="score-bar-fill ${extraClass}" style="width:${Math.max(0, Math.min(100, value * 100))}%"></div></div>
-    </div>`;
+  <article class="model-card charcard charsheet tier-${rank.key} rarity-${rarity} ${leader ? "is-leader" : ""} ${r.ok ? "" : "is-ko"}"
+           style="--hue:${charHash(r.id)};--i:${index}">
+    <div class="charcard-frame">
+      <span class="charcard-corner tl" aria-hidden="true"></span>
+      <span class="charcard-corner tr" aria-hidden="true"></span>
+      <span class="charcard-corner bl" aria-hidden="true"></span>
+      <span class="charcard-corner br" aria-hidden="true"></span>
+      ${leader ? '<span class="charcard-ribbon"><i class="fas fa-crown" aria-hidden="true"></i>Party Leader</span>' : ""}
+      <header class="charcard-head">
+        ${charPortrait(r.id, role.icon)}
+        <div class="charcard-ident">
+          <span class="charcard-provider">${esc(agent)}${meta.free ? " · GRATIS" : ""}</span>
+          <h3 class="charcard-name" title="${esc(r.id)}">${esc(r.id.split("/").pop())}</h3>
+          <span class="charcard-role"><i class="fas ${role.icon}" aria-hidden="true"></i>${esc(role.label)} · ${esc(r.grade || "—")}</span>
+        </div>
+        <div class="charcard-level">
+          <span>${leader ? "MVP" : "SKOR"}</span>
+          <b>${r.ok ? r.score : "—"}</b>
+        </div>
+      </header>
+      <div class="charcard-rank rank-${rank.key}"><b>${rank.label}</b></div>
+      <div class="charcard-bars">${bars}</div>
+      <div class="charcard-attrs">
+        <div><span>ATK</span><b>${fmt(r.tokensPerSec)}</b><small>tok/dtk</small></div>
+        <div><span>DEF</span><b>${r.ok ? fmt(r.totalTokens) : "—"}</b><small>token</small></div>
+        <div><span>TIME</span><b>${fmt((Number(r.latencyMs) || 0) / 1000, 2)}</b><small>detik</small></div>
+      </div>
+      <div class="charcard-skills">
+        <span class="charcard-skills-label">Skill</span>
+        ${skills}
+      </div>
+      ${
+        leader
+          ? `<div class="charcard-reasons">
+               <div class="reason-item"><i class="fas fa-check" aria-hidden="true"></i><span>Kata kunci <b>${hits.length}/${(hits.length + missing.length) || hits.length}</b></span></div>
+               <div class="reason-item"><i class="fas fa-bolt" aria-hidden="true"></i><span><b>${fmt(r.latencyMs)} ms</b> · ${esc(r.tokenLabel || "—")}</span></div>
+               <div class="reason-item"><i class="fas fa-list-check" aria-hidden="true"></i><span>Kualitas ${pct(r.quality)}</span></div>
+             </div>`
+          : ""
+      }
+    </div>
+  </article>`;
 }
 
 function renderResults() {
   const data = state.results;
   if (!data) return;
   const results = data.results || [];
+  const okCount = results.filter((r) => r.ok).length;
   const best = results.find((r) => r.ok && r.score > 0) || results[0];
   $("resultEmpty").classList.add("d-none");
   $("resultContent").classList.remove("d-none");
 
-  $("winnerName").textContent = best ? best.id : "—";
-  $("winnerScore").textContent = best ? String(best.score ?? 0) : "0";
-  $("winnerGrade").textContent = best ? best.grade || "—" : "—";
-  const sourceAgent = best?.agent || data.agent;
-  const agentText = sourceAgent
-    ? `${sourceAgent.name || sourceAgent.provider || "Agent"} · `
-    : "";
-  $("winnerMeta").textContent = best?.ok
-    ? `${agentText}Kualitas ${pct(best.quality)} · kecepatan ${pct(best.speed)} · efisiensi ${pct(best.efficiency)} · ${fmt(best.totalTokens)} token`
-    : best?.error || "—";
+  const agentLabel = data.agent?.name || data.agent?.provider || (data.agents > 1 ? `${data.agents} agen` : "Agent");
+  $("arenaSummary").innerHTML = `${results.length} petarung · <b>${okCount}</b> menang${
+    results.length - okCount ? ` · <b class="ko">${results.length - okCount}</b> KO` : ""
+  } · ${(Number(data.durationMs || 0) / 1000).toFixed(1)} detik · ${esc(agentLabel)}`;
 
-  const hits = best?.hits?.length ?? 0;
-  const totalKw = (data.keywords || []).length || hits;
-  $("winnerReasons").innerHTML = best?.ok
-    ? `<div class="small font-weight-bold text-gray-700 mb-2">Kenapa model ini pintar dan cepat</div>
-       <div class="d-flex flex-wrap">
-         <span class="reason-item"><i class="fas fa-check"></i><span>Kata kunci terpenuhi <b>${hits}/${totalKw}</b></span></span>
-         <span class="reason-item"><i class="fas fa-bolt"></i><span>Latensi <b>${fmt(best.latencyMs)} ms</b> · kecepatan ${pct(best.speed)}</span></span>
-         <span class="reason-item"><i class="fas fa-coins"></i><span><b>${fmt(best.totalTokens)} token</b> · ${esc(best.tokenLabel)} · efisiensi ${pct(best.efficiency)}</span></span>
-         <span class="reason-item"><i class="fas fa-list-check"></i><span>Kualitas jawaban ${pct(best.quality)} (struktur + panjang + kata kunci)</span></span>
-       </div>`
-    : `<div class="small text-muted">${esc(best?.error || "Tidak ada hasil yang berhasil.")}</div>`;
+  $("arenaLeader").innerHTML = best ? charSheet(best, 0, { leader: true }) : "";
+
+  const roster = results.filter((r) => r !== best);
+  $("arenaRoster").innerHTML = roster.length
+    ? `<div class="arena-roster-head"><span>Roster</span><b>${roster.length} petarung</b></div>` +
+      roster.map((r, i) => charSheet(r, i + 1)).join("")
+    : "";
 
   $("scoreNote").textContent =
-    "Skor 0–100 = 70% kualitas jawaban + 15% kecepatan (patokan penuh di bawah 60 detik) + 15% efisiensi token (patokan penuh di bawah 4000 token). Semua model mendapat prompt dan kata kunci yang sama.";
-
-  $("scoreChart").innerHTML = results
-    .map((r) => scoreRow(`${esc(r.id)}`, (r.score || 0) / 100))
-    .join("") || '<div class="text-muted small">Tidak ada hasil.</div>';
-
-  const maxTokens = Math.max(1, ...results.map((r) => r.totalTokens || 0));
-  $("tokenChart").innerHTML =
-    results
-      .map(
-        (r) =>
-          `<div class="score-bar-row">
-             <div class="score-bar-head">
-               <span>${esc(r.id)}</span>
-               <b>${fmt(r.totalTokens)} token · ${esc(r.tokenLabel || "—")}</b>
-             </div>
-             <div class="score-bar-track"><div class="score-bar-fill token" style="width:${Math.round(
-               ((r.totalTokens || 0) / maxTokens) * 100,
-             )}%"></div></div>
-             <div class="small text-muted mt-1">prompt ${fmt(r.promptTokens)} · output ${fmt(r.completionTokens)} · ${fmt(r.tokensPerSec)} token/detik</div>
-           </div>`,
-      )
-      .join("") || '<div class="text-muted small">Tidak ada hasil.</div>';
+    "Rank S ≥ 93 · A ≥ 85 · B ≥ 70 · C ≥ 50 · D < 50 · KO = gagal. Skor = 70% kualitas + 15% kecepatan + 15% efisiensi token, semua model memakai prompt dan kata kunci yang sama.";
 
   $("resultTableBody").innerHTML = results
-    .map(
-      (r, i) => `
+    .map((r, i) => {
+      const rank = arenaRank(r.score, r.ok);
+      return `
       <tr>
         <td><strong>${i + 1}</strong></td>
         <td class="text-truncate" style="max-width:230px" title="${esc(r.id)}">${esc(r.id)}</td>
@@ -578,15 +699,16 @@ function renderResults() {
         <td>${r.ok ? pct(r.efficiency) : "—"}</td>
         <td>${r.ok ? fmt(r.totalTokens) : "—"}</td>
         <td>${fmt(r.latencyMs)} ms</td>
-        <td><span class="badge ${r.ok && r.score >= 70 ? "badge-success" : r.ok ? "badge-warning" : "badge-danger"}">${esc(r.grade)}</span></td>
-      </tr>`,
-    )
+        <td><span class="rank-chip rank-${rank.key}">${rank.label}</span></td>
+      </tr>`;
+    })
     .join("");
 
   $("resultDetails").innerHTML = results
     .map((r, i) => {
       const tokenClass =
         r.tokenLabel === "Hemat" ? "good" : r.tokenLabel === "Sedang" ? "mid" : r.tokenLabel === "Boros" ? "bad" : "";
+      const rank = arenaRank(r.score, r.ok);
       return `
       <div class="card mb-3 shadow-sm">
         <div class="card-header py-2 d-flex justify-content-between align-items-center">
@@ -594,7 +716,7 @@ function renderResults() {
             <span class="font-weight-bold text-primary">#${i + 1} · ${esc(r.id)}</span>
             <div class="small text-muted">${esc(r.agent?.name || r.agent?.provider || data.agent?.name || "—")}</div>
           </div>
-          <span class="badge ${r.ok && r.score >= 70 ? "badge-success" : r.ok ? "badge-warning" : "badge-danger"}">${esc(r.grade)}</span>
+          <span class="rank-chip rank-${rank.key}">${rank.label}</span>
         </div>
         <div class="card-body p-3">
           ${

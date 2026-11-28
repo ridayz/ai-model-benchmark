@@ -14,8 +14,11 @@
   <!-- Sidebar -->
   <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
     <a class="sidebar-brand d-flex align-items-center justify-content-center" href="#models">
-      <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-gauge-high"></i></div>
-      <div class="sidebar-brand-text mx-3">AI Benchmark</div>
+      <div class="sidebar-brand-mark"><i class="fas fa-bolt"></i></div>
+      <div class="sidebar-brand-wordmark">
+        <span class="sidebar-brand-ai">AI</span>
+        <span class="sidebar-brand-name">Benchmark</span>
+      </div>
     </a>
     <hr class="sidebar-divider my-0">
     <li class="nav-item active"><a class="nav-link" href="#models" data-panel="models"><i class="fas fa-fw fa-robot"></i><span>Daftar Model</span></a></li>
@@ -186,52 +189,28 @@
         <section id="hasil" class="page-panel d-none">
           <div id="resultEmpty" class="card shadow mb-4">
             <div class="card-body text-center py-5 text-muted">
-              <i class="fas fa-trophy fa-3x mb-3 d-block text-gray-300"></i>
-              <p class="mb-1">Belum ada hasil benchmark.</p>
-              <p class="small mb-0">Centang minimal satu model, lalu jalankan benchmark.</p>
+              <i class="fas fa-shield-halved fa-3x mb-3 d-block text-gray-300"></i>
+              <p class="mb-1">Arena masih kosong.</p>
+              <p class="small mb-0">Centang minimal satu model, lalu jalankan benchmark untuk membuka kartu karakter tiap model.</p>
             </div>
           </div>
           <div id="resultContent" class="d-none">
-            <div class="card border-left-primary shadow mb-4">
-              <div class="card-body">
-                <div class="row align-items-center">
-                  <div class="col-md-8">
-                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Model terbaik</div>
-                    <div class="h4 mb-1 font-weight-bold text-gray-800" id="winnerName">—</div>
-                    <div class="small text-muted" id="winnerMeta"></div>
-                  </div>
-                  <div class="col-md-4 text-md-right">
-                    <div class="h1 mb-0 font-weight-bold text-primary" id="winnerScore">0</div>
-                    <div class="badge badge-success" id="winnerGrade">—</div>
-                  </div>
+            <div class="arena">
+              <div class="arena-bar">
+                <div class="arena-bar-main">
+                  <span class="arena-tag"><i class="fas fa-flag-checkered" aria-hidden="true"></i> Arena Cleared</span>
+                  <h2 class="arena-title">Papan Petarung</h2>
+                  <p class="arena-sub" id="arenaSummary"></p>
                 </div>
-                <div class="mt-3 pt-3 border-top" id="winnerReasons"></div>
+                <button class="btn btn-sm arena-csv" id="btnCsv"><i class="fas fa-download mr-1" aria-hidden="true"></i>CSV</button>
               </div>
-            </div>
-
-            <div class="row">
-              <div class="col-lg-6">
-                <div class="card shadow mb-4">
-                  <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-bar mr-2"></i>Skor Kepintaran</h6>
-                    <button class="btn btn-sm btn-outline-primary" id="btnCsv"><i class="fas fa-download mr-1"></i>Unduh CSV</button>
-                  </div>
-                  <div class="card-body">
-                    <div id="scoreChart"></div>
-                    <div class="small text-muted mt-3 pt-3 border-top" id="scoreNote"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-lg-6">
-                <div class="card shadow mb-4">
-                  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-coins mr-2"></i>Pemakaian &amp; Efisiensi Token</h6></div>
-                  <div class="card-body" id="tokenChart"></div>
-                </div>
-              </div>
+              <div id="arenaLeader"></div>
+              <div class="arena-roster" id="arenaRoster"></div>
+              <p class="arena-note" id="scoreNote"></p>
             </div>
 
             <div class="card shadow mb-4">
-              <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-table mr-2"></i>Tabel Peringkat</h6></div>
+              <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-table-list mr-2" aria-hidden="true"></i>Battle Log</h6></div>
               <div class="card-body table-responsive">
                 <table class="table table-sm table-hover">
                   <thead><tr>
@@ -239,12 +218,11 @@
                   </tr></thead>
                   <tbody id="resultTableBody"></tbody>
                 </table>
-                <div class="small text-muted mt-2">Skor = 70% kualitas + 15% kecepatan + 15% efisiensi token. Patokan penuh: jawaban lengkap, latensi di bawah 60 detik, pemakaian di bawah 4000 token.</div>
               </div>
             </div>
 
             <div class="card shadow mb-4">
-              <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-file-code mr-2"></i>Detail Jawaban</h6></div>
+              <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-scroll mr-2" aria-hidden="true"></i>Loot &amp; Jawaban</h6></div>
               <div class="card-body" id="resultDetails"></div>
             </div>
           </div>
