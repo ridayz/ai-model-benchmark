@@ -113,8 +113,8 @@ label,.font-weight-bold{color:var(--text)}
 .toast-stack{position:fixed;right:20px;bottom:20px;z-index:1050;width:min(360px,calc(100vw - 32px))}
 
 /* filter chips */
-.btn-group-sm .btn{border-color:var(--line)!important;color:var(--muted)!important;background:transparent!important}
-.btn-group-sm .btn.active,.btn-group-sm .btn:hover{color:var(--accent)!important;background:rgba(200,255,0,.08)!important;border-color:rgba(200,255,0,.2)!important}
+.btn-group-sm .btn{border:0!important;color:var(--muted)!important;background:transparent!important;box-shadow:none!important;border-radius:6px;padding:4px 8px}
+.btn-group-sm .btn.active,.btn-group-sm .btn:hover{color:var(--accent)!important;background:transparent!important;border:0!important}
 
 /* table = log style */
 .table{color:var(--text);margin:0;font-size:13px}
