@@ -1,0 +1,14 @@
+{
+  "name": "ai-model-benchmark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dashboard lokal untuk memindai model AI dari endpoint apa pun, memilih yang gratis, dan membenchmarknya",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/upstream.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
