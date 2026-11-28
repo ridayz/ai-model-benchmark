@@ -786,9 +786,11 @@ function showPanel(id) {
       panel.classList.add("is-active");
     }
   }
-  for (const link of document.querySelectorAll("#accordionSidebar a.nav-link[data-panel]")) {
+  for (const link of document.querySelectorAll("#accordionSidebar a.nav-link[data-panel], #accordionSidebar [data-panel].nav-link")) {
     const active = link.dataset.panel === id;
-    link.parentElement.classList.toggle("active", active);
+    link.classList.toggle("active", active);
+    const li = link.closest(".nav-item, li");
+    if (li) li.classList.toggle("active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
@@ -905,12 +907,18 @@ function bindEvents() {
   for (const btn of [$("sidebarToggle"), $("sidebarToggleTop")]) {
     btn?.addEventListener("click", () => document.body.classList.toggle("sidebar-toggled"));
   }
-  for (const link of document.querySelectorAll("#accordionSidebar a.nav-link[data-panel]")) {
+  for (const link of document.querySelectorAll("[data-panel]")) {
     link.addEventListener("click", (e) => {
+      const panel = link.dataset.panel;
+      if (!PANEL_TITLES[panel]) return;
       e.preventDefault();
-      showPanel(link.dataset.panel);
+      showPanel(panel);
     });
   }
+  window.addEventListener("hashchange", () => {
+    const h = location.hash.replace("#", "");
+    if (PANEL_TITLES[h]) showPanel(h);
+  });
 }
 
 async function init() {
