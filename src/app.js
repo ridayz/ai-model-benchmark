@@ -121,20 +121,13 @@ async function loadConfig({ autoLoad = true } = {}) {
     state.agent = c.endpoint
       ? { name: c.name || c.provider || "Agent", provider: c.provider || "Custom", endpoint: c.endpoint }
       : null;
-    $("endpoint").value = c.endpoint || "";
-    $("detectedLabel").textContent = c.endpoint
-      ? `Terdeteksi: ${c.provider || "Custom"} · ${authLabel(c.authMode)}`
-      : "Provider dan mode auth terdeteksi otomatis dari host endpoint.";
-    $("configStatus").textContent = c.endpoint
-      ? c.hasKey
-        ? "Siap"
-        : "Endpoint tersimpan"
-      : "Belum terhubung";
-    $("endpointLabel").textContent = c.name || (c.endpoint ? "agen belum diberi nama" : "agen belum dipilih");
-    $("apiKey").placeholder = c.hasKey
-      ? "Kunci tersimpan · kosongkan untuk tetap memakainya"
-      : "Copas API key di sini";
-    $("btnClearKey").classList.toggle("d-none", !c.hasKey);
+    const set = (id, fn) => { const el = $(id); if (el) fn(el); };
+    set("endpoint", (el) => { el.value = c.endpoint || ""; });
+    set("detectedLabel", (el) => { el.textContent = c.endpoint ? `Terdeteksi: ${c.provider || "Custom"} · ${authLabel(c.authMode)}` : "Provider dan mode auth terdeteksi otomatis dari host endpoint."; });
+    set("configStatus", (el) => { el.textContent = c.endpoint ? (c.hasKey ? "Siap" : "Endpoint tersimpan") : "Belum terhubung"; });
+    set("endpointLabel", (el) => { el.textContent = c.name || (c.endpoint ? "agen belum diberi nama" : "agen belum dipilih"); });
+    set("apiKey", (el) => { el.placeholder = c.hasKey ? "Kunci tersimpan — kosongkan untuk tetap memakainya" : "Copas API key di sini"; });
+    set("btnClearKey", (el) => { el.classList.toggle("d-none", !c.hasKey); });
     if (c.endpoint && autoLoad) await loadModels();
   } catch (err) {
     showAlert("danger", `Gagal memuat konfigurasi: ${err.message}`, 0);
@@ -851,7 +844,7 @@ function bindEvents() {
     if (value === "__all") {
       state.agentMode = "all";
       state.agent = { name: "Gabungan semua agen", provider: "Gabungan semua agen", endpoint: "" };
-      $("endpointLabel").textContent = "gabungan semua agen";
+      { const el=$("endpointLabel"); if(el) el.textContent="gabungan semua agen"; }
       await loadModels(true, { all: true });
       showPanel("models");
       return;
