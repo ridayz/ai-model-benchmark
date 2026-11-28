@@ -193,11 +193,23 @@
               <div class="small text-muted mt-1" id="benchProgressText"></div>
             </div>
             <div id="modelEmpty" class="text-center py-5 text-muted">
-              <i class="fas fa-robot fa-3x mb-3 d-block text-gray-300"></i>
-              <p class="mb-1">Belum ada model.</p>
-              <p class="small mb-0">Isi endpoint di atas lalu klik <strong>Simpan &amp; Cek Model</strong>.</p>
+              <p class="mb-1" style="color:var(--muted)">Belum ada model.</p>
+              <p class="small mb-0" style="color:var(--dim)">Isi endpoint di atas lalu klik <strong>Simpan &amp; Cek Model</strong>.</p>
             </div>
-            <div id="modelGrid" class="row"></div>
+            <div class="log-table-wrap">
+              <table class="log-table">
+                <thead><tr>
+                  <th class="col-check"><span class="sr-only">Pilih</span></th>
+                  <th>Model</th>
+                  <th>Provider</th>
+                  <th>Harga</th>
+                  <th>Konteks</th>
+                  <th>Output</th>
+                  <th>Kemampuan</th>
+                </tr></thead>
+                <tbody id="modelGrid"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 

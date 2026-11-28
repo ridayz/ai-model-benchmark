@@ -390,61 +390,32 @@ function charSlots(m) {
   }).join("");
 }
 
+function capPill(on, label, icon) {
+  return `<span class="cap ${on ? "on" : "off"}"><i class="fas ${icon}" aria-hidden="true"></i>${label}</span>`;
+}
+
 function modelCard(m, i) {
   const key = itemKey(m);
   const checked = state.selected.has(key);
-  const role = charRole(m);
-  const rarity = charRarity(m);
   const agent = m.agent?.name || m.agent?.provider || state.agent?.name || state.agent?.provider || "Agent";
-  const ctxPct = ((Number(m.context) || 0) / 1000000) * 100;
-  const outPct = ((Number(m.maxOutput) || 0) / 100000) * 100;
-  const modalities = (m.inputModalities || []).join(", ") || "teks";
-  return `
-  <div class="col-xxl-3 col-xl-4 col-lg-6 mb-4">
-    <article class="model-card charcard rarity-${rarity.key} ${checked ? "is-picked" : ""}" data-key="${esc(key)}" style="--hue:${charHash(m.id)}">
-      <div class="charcard-frame">
-        <span class="charcard-corner tl" aria-hidden="true"></span>
-        <span class="charcard-corner tr" aria-hidden="true"></span>
-        <span class="charcard-corner bl" aria-hidden="true"></span>
-        <span class="charcard-corner br" aria-hidden="true"></span>
-        <header class="charcard-head">
-          ${charPortrait(m.id, role.icon)}
-          <div class="charcard-ident">
-            <span class="charcard-provider">${esc(m.provider)}</span>
-            <h3 class="charcard-name" title="${esc(m.id)}">${esc(m.name)}</h3>
-            <span class="charcard-role"><i class="fas ${role.icon}" aria-hidden="true"></i>${esc(role.label)} · ${esc(agent)}</span>
-          </div>
-          <div class="charcard-level"><span>LVL</span><b>${charLevel(m)}</b></div>
-        </header>
-        <div class="charcard-rarity">${esc(rarity.label)}</div>
-        <div class="charcard-bars">
-          ${barRow("HP Konteks", ctxPct, fmt(m.context), "hp")}
-          ${barRow("SP Output", outPct, fmt(m.maxOutput), "sp")}
-        </div>
-        <div class="charcard-slots">${charSlots(m)}</div>
-        <div class="charcard-foot">
-          <label class="charcard-pick">
-            <input class="model-check" type="checkbox" id="chk-${i}" data-key="${esc(key)}" ${checked ? "checked" : ""}>
-            <span><i class="fas fa-crosshairs" aria-hidden="true"></i> Pilih</span>
-          </label>
-          <span class="charcard-tag" title="${esc(m.id)}">${esc(m.id)}</span>
-        </div>
-        <details class="charcard-details">
-          <summary>Status lengkap</summary>
-          <div class="detail-list">
-            <div><b>ID:</b> ${esc(m.id)}</div>
-            <div><b>Agen:</b> ${esc(agent)}</div>
-            <div><b>Provider:</b> ${esc(m.provider)} · <b>Dibuat:</b> ${m.created ? esc(new Date(m.created * 1000).toLocaleDateString("id-ID")) : "—"}</div>
-            <div><b>Harga prompt:</b> <span class="${m.free ? "price-free" : ""}">${esc(price(m.pricing?.prompt))}</span> · <b>output:</b> <span class="${m.free ? "price-free" : ""}">${esc(price(m.pricing?.completion))}</span> / 1M token</div>
-            <div><b>Status:</b> ${esc(m.freeReason || "—")} · <b>Sumber:</b> ${esc(m.capabilitySource || "endpoint")}${m.enriched ? " · diperluas" : ""}</div>
-            <div><b>Input:</b> ${esc(modalities)} · <b>Output:</b> ${esc((m.outputModalities || []).join(", ") || "teks")} · <b>Knowledge:</b> ${esc(m.knowledge || "—")}</div>
-            <div><b>Parameter:</b> ${esc((m.parameters || []).join(", ") || "—")}</div>
-            ${m.description ? `<div><b>Deskripsi:</b> ${esc(m.description)}</div>` : ""}
-          </div>
-        </details>
-      </div>
-    </article>
-  </div>`;
+  const rarity = m.free ? {cls:"pill-free", label:"Free"} : m.pricing?.known ? {cls:"pill-paid", label:"Paid"} : {cls:"pill-unknown", label:"?"};
+  return `<tr class="log-row ${checked ? "is-selected" : ""}" data-key="${esc(key)}">
+    <td class="col-check"><input class="row-check model-check" type="checkbox" id="chk-${i}" data-key="${esc(key)}" ${checked ? "checked" : ""}></td>
+    <td class="col-model">
+      <div class="model-name" title="${esc(m.id)}">${esc(m.name || m.id)}</div>
+      <span class="model-id-sub">${esc(m.id)}</span>
+    </td>
+    <td class="col-provider"><div class="provider-cell"><span>${esc(m.provider || "—")}</span><small>${esc(agent)}</small></div></td>
+    <td><span class="pill ${rarity.cls}">${rarity.label}</span></td>
+    <td class="col-num">${fmt(m.context)}</td>
+    <td class="col-num">${fmt(m.maxOutput)}</td>
+    <td class="col-caps">
+      ${capPill(m.tools, "Tool", "fa-screwdriver-wrench")}
+      ${capPill(m.reasoning, "Reason", "fa-brain")}
+      ${capPill(m.vision, "Vision", "fa-eye")}
+      ${capPill(m.audio, "Audio", "fa-headphones")}
+    </td>
+  </tr>`;
 }
 
 function renderModels() {
@@ -455,11 +426,11 @@ function renderModels() {
   for (const input of $("modelGrid").querySelectorAll(".model-check")) {
     input.addEventListener("change", () => toggleSelect(input.dataset.key));
   }
-  for (const card of $("modelGrid").querySelectorAll(".model-card")) {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("details, a, input, label")) return;
-      const key = card.dataset.key;
-      const input = card.querySelector(".model-check");
+  for (const row of $("modelGrid").querySelectorAll(".log-row")) {
+    row.addEventListener("click", (e) => {
+      if (e.target.closest("input, a, button, label")) return;
+      const key = row.dataset.key;
+      const input = row.querySelector(".model-check");
       input.checked = !input.checked;
       toggleSelect(key);
     });
@@ -932,8 +903,10 @@ async function init() {
     $("sideStatus").innerHTML = '<i class="fas fa-circle mr-2 text-danger"></i>Server bermasalah';
     showAlert("danger", `Server lokal tidak merespons: ${err.message}`, 0);
   }
-  await loadConfig();
-  await loadApis();
+  try { await loadConfig(); } catch {}
+  try { await loadApis(); } catch {}
+  if (state.endpoint && !state.models.length) await loadModels(false, { all: false }).catch(() => {});
+  if (!state.models.length && state.endpoint) { try { await loadModels(true); } catch {} }
 }
 
 init();
