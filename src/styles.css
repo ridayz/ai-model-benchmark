@@ -1,18 +1,19 @@
 /* OpenRouter-log style, dark. Layout density first, IVL blue dropped per request. */
 :root{
+  /* tokens sampled from openrouter.ai/workspaces/default/logs */
   --bg:#03080a; --bg-soft:#080d0f; --bg-raised:#0d1316; --bg-hover:#121a1d;
-  --line:rgba(252,252,254,.08); --line-strong:rgba(252,252,254,.14);
+  --line:rgba(252,252,254,.078); --line-strong:rgba(252,252,254,.14);
   --text:#fcfcfe; --muted:#9fa1a3; --dim:#6f7377;
   --accent:#c8ff00; --accent-ink:#0b1200; --blue:#7cc4ff;
   --ok:#41d18f; --warn:#ffbf47; --bad:#ff6b7b;
-  --font-sans:"Plus Jakarta Sans","Inter Tight","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-  --font-mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",ui-monospace,Consolas,monospace;
-  --r:10px; --r-sm:7px; --ease:cubic-bezier(.2,.7,.2,1); --t:160ms;
+  --font-sans:"Plus Jakarta Sans",jakarta,"jakarta Fallback",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"geistMono",ui-monospace,SFMono-Regular,"Roboto Mono",Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  --r:8px; --r-sm:6px; --ease:cubic-bezier(.2,.7,.2,1); --t:160ms;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--font-sans);-webkit-font-smoothing:antialiased}
-a{color:var(--text)}
+body{margin:0;background:var(--bg);color:var(--text);font:450 14px/1.625 var(--font-sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
 button,input,select,textarea{font:inherit}
 .gap-2{gap:8px}.d-none{display:none!important}
 .text-gray-500,.text-muted{color:var(--muted)!important}
@@ -57,7 +58,7 @@ button,input,select,textarea{font:inherit}
 .topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
 .topbar-icon-btn{display:none;border:1px solid var(--line);background:transparent;color:var(--text);width:32px;height:32px;border-radius:8px}
 .topbar-eyebrow{font-size:12px;color:var(--muted);font-weight:500}
-.topbar-title{margin:2px 0 0;font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.topbar-title{margin:2px 0 0;font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-0.5px;color:var(--text)}
 .topbar-right{display:flex;align-items:center;gap:10px}
 .topbar-agent{display:flex;align-items:center;gap:8px;margin:0}
 .topbar-agent-label{font-size:12px;color:var(--muted)}
