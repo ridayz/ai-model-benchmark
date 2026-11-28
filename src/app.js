@@ -345,6 +345,46 @@ function charHash(id) {
   return h;
 }
 
+const PUBLISHER_ICONS = [
+  { test: /nvidia/i, slug: "nvidia", label: "NVIDIA", color: "76B900" },
+  { test: /google|gemini|gemma|lyria/i, slug: "google", label: "Google", color: "4285F4" },
+  { test: /deepseek/i, slug: "deepseek", label: "DeepSeek", color: "4D6BFE" },
+  { test: /anthropic|claude/i, slug: "anthropic", label: "Anthropic", color: "D4A574" },
+  { test: /openai|gpt|chatgpt/i, slug: "openai", label: "OpenAI", color: "FFFFFF" },
+  { test: /meta|llama/i, slug: "meta", label: "Meta", color: "0081FB" },
+  { test: /mistral/i, slug: "mistralai", label: "Mistral", color: "F7D046" },
+  { test: /qwen|alibaba/i, slug: "alibabacloud", label: "Alibaba", color: "FF6A00" },
+  { test: /microsoft|phi/i, slug: "microsoft", label: "Microsoft", color: "5E5E5E" },
+  { test: /baidu|ernie/i, slug: "baidu", label: "Baidu", color: "2932E1" },
+  { test: /cohere/i, slug: "cohere", label: "Cohere", color: "39594D" },
+  { test: /x-ai|grok/i, slug: "x", label: "xAI", color: "FFFFFF" },
+  { test: /amazon|nova/i, slug: "amazon", label: "Amazon", color: "FF9900" },
+  { test: /perplexity/i, slug: "perplexity", label: "Perplexity", color: "22B8CD" },
+  { test: /hugging ?face/i, slug: "huggingface", label: "Hugging Face", color: "FFD21E" },
+  { test: /openrouter/i, slug: "openrouter", label: "OpenRouter", color: "FFFFFF" },
+];
+
+function publisherInfo(m) {
+  const id = String(m?.id || "");
+  const provider = String(m?.provider || "");
+  const name = String(m?.name || "");
+  const hay = `${id} ${provider} ${name}`;
+  const hit = PUBLISHER_ICONS.find((p) => p.test.test(hay));
+  const vendor = id.includes("/") ? id.split("/")[0] : provider || "model";
+  if (hit) return { ...hit, vendor };
+  return { slug: "", label: vendor, color: "9FA1A3", vendor };
+}
+
+function publisherIconHTML(m, size = 18) {
+  const p = publisherInfo(m);
+  const label = esc(p.label);
+  if (p.slug) {
+    const src = `https://cdn.simpleicons.org/${encodeURIComponent(p.slug)}/${p.color}`;
+    return `<img class="publisher-icon" src="${src}" alt="${label}" title="${label}" width="${size}" height="${size}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-grid'"><span class="publisher-fallback" title="${label}" style="display:none;width:${size}px;height:${size}px">${esc((p.vendor||"?").slice(0,2).toUpperCase())}</span>`;
+  }
+  return `<span class="publisher-fallback" title="${label}" style="width:${size}px;height:${size}px">${esc((p.vendor||"?").slice(0,2).toUpperCase())}</span>`;
+}
+
 function charInitials(id) {
   const slug = String(id || "?").split("/").pop().replace(/:.*$/, "");
   const parts = slug.split(/[-_.\s]+/).filter(Boolean);
@@ -377,8 +417,13 @@ function barRow(label, percent, display, kind) {
   </div>`;
 }
 
-function charPortrait(id, icon) {
-  return `<div class="charcard-portrait" aria-hidden="true"><span>${esc(charInitials(id))}</span><i class="fas ${icon}"></i></div>`;
+function charPortrait(modelOrId, icon) {
+  const id = typeof modelOrId === "string" ? modelOrId : (modelOrId?.id || "");
+  const info = typeof modelOrId === "object" ? publisherInfo(modelOrId) : publisherInfo({ id });
+  const logo = info.slug
+    ? `<img class="charcard-logo" src="https://cdn.simpleicons.org/${encodeURIComponent(info.slug)}/${info.color}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`
+    : `<span>${esc(charInitials(id))}</span>`;
+  return `<div class="charcard-portrait" aria-hidden="true">${logo}<i class="fas ${icon}"></i></div>`;
 }
 
 function charSlots(m) {
@@ -405,7 +450,7 @@ function modelCard(m, i) {
       <div class="model-name" title="${esc(m.id)}">${esc(m.name || m.id)}</div>
       <span class="model-id-sub">${esc(m.id)}</span>
     </td>
-    <td class="col-provider"><div class="provider-cell"><span>${esc(m.provider || "—")}</span><small>${esc(agent)}</small></div></td>
+    <td class="col-provider"><div class="provider-cell">${publisherIconHTML(m,18)}<div class="provider-meta"><span>${esc(publisherInfo(m).label || m.provider || "—")}</span><small>${esc(agent)}</small></div></div></td>
     <td><span class="pill ${rarity.cls}">${rarity.label}</span></td>
     <td class="col-num">${fmt(m.context)}</td>
     <td class="col-num">${fmt(m.maxOutput)}</td>
@@ -596,7 +641,7 @@ function charSheet(r, index, { leader = false } = {}) {
       <span class="charcard-corner br" aria-hidden="true"></span>
       ${leader ? '<span class="charcard-ribbon"><i class="fas fa-crown" aria-hidden="true"></i>Party Leader</span>' : ""}
       <header class="charcard-head">
-        ${charPortrait(r.id, role.icon)}
+        ${charPortrait({id:r.id, provider:(meta.provider||r.agent?.provider||''), name:(meta.name||r.id)}, role.icon)}
         <div class="charcard-ident">
           <span class="charcard-provider">${esc(agent)}${meta.free ? " · GRATIS" : ""}</span>
           <h3 class="charcard-name" title="${esc(r.id)}">${esc(r.id.split("/").pop())}</h3>
@@ -662,7 +707,7 @@ function renderResults() {
       return `
       <tr>
         <td><strong>${i + 1}</strong></td>
-        <td class="text-truncate" style="max-width:230px" title="${esc(r.id)}">${esc(r.id)}</td>
+        <td class="text-truncate" style="max-width:260px" title="${esc(r.id)}"><span style="display:inline-flex;align-items:center;gap:8px;min-width:0">${publisherIconHTML(r,16)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(r.id)}</span></span></td>
         <td class="small">${esc(r.agent?.name || r.agent?.provider || (data.agents === 1 ? data.agent?.name : "—") || "—")}</td>
         <td class="font-weight-bold text-primary">${r.ok ? r.score : "—"}</td>
         <td>${r.ok ? pct(r.quality) : "—"}</td>

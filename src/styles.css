@@ -294,3 +294,14 @@ body,#wrapper,#wrapper #content-wrapper,#content-wrapper,#content,#wrapper #cont
 #alertBox .alert-danger,.alert.alert-danger{background-color:rgba(255,107,123,.1)!important;color:#ff9aa5!important;border-color:rgba(255,107,123,.25)!important}
 #alertBox .alert-success,.alert.alert-success{background-color:rgba(65,209,143,.1)!important;color:#8de0b8!important;border-color:rgba(65,209,143,.25)!important}
 .badge-secondary{background:rgba(252,252,254,.08)!important;color:var(--muted)!important}
+
+.publisher-icon{width:18px;height:18px;flex:0 0 18px;object-fit:contain;border-radius:3px}
+.publisher-fallback{display:inline-grid;place-items:center;border-radius:4px;background:rgba(252,252,254,.08);color:var(--muted);font:600 9px var(--font-mono);flex:0 0 auto}
+.provider-cell{display:flex;align-items:center;gap:8px}
+.provider-cell .provider-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.provider-cell .provider-meta span{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.provider-cell .provider-meta small{color:var(--dim);font-size:11px}
+.model-name-wrap{display:flex;align-items:center;gap:10px}
+.model-name-wrap .model-name-block{min-width:0}
+
+.charcard-logo{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 0 transparent)}
