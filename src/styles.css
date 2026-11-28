@@ -149,6 +149,7 @@ label,.font-weight-bold{color:var(--text)}
 .log-table tbody tr:last-child td{border-bottom:0}
 .log-table .col-check{width:52px;text-align:center}
 .log-table td.col-model{min-width:320px;white-space:normal}
+.log-table th.col-model{padding-left:44px}
 .log-table .col-provider{min-width:170px}
 .log-table td.col-num{font-family:var(--font-mono);font-size:12px;color:#d7dadc;font-variant-numeric:tabular-nums}
 .log-table td.col-caps{width:240px;min-width:200px;white-space:normal}
