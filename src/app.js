@@ -340,7 +340,7 @@ function charHash(id) {
 
 const PUBLISHER_ICONS = [
   { test: /nvidia/i, slug: "nvidia", label: "NVIDIA", color: "76B900" },
-  { test: /google|gemini|gemma|lyria/i, slug: "google", label: "Google", color: "4285F4" },
+  { test: /google|gemini|gemma|lyria/i, slug: "googlegemini", label: "Gemini", color: "8E75B2" },
   { test: /deepseek/i, slug: "deepseek", label: "DeepSeek", color: "4D6BFE" },
   { test: /anthropic|claude/i, slug: "anthropic", label: "Anthropic", color: "D4A574" },
   { test: /openai|gpt|chatgpt/i, slug: "openai", label: "OpenAI", color: "FFFFFF" },
