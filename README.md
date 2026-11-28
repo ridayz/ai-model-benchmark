@@ -47,7 +47,7 @@ npm test           # tes logika normalisasi & scoring
 
 Kalau PowerShell menolak `npm.ps1` karena execution policy, pakai `npm.cmd start` / `npm.cmd test` (atau langsung `node server.mjs` dan `node --test tests/upstream.test.mjs`). Tidak perlu `-ExecutionPolicy Bypass`.
 
-Semua file ada di `D:\Dev.Team\projects\ai-model-benchmark`. Tidak ada yang ditulis ke folder `C:`.
+Semua file ada di `H:\Dev.Team\projects\ai-model-benchmark` (repo: https://github.com/ridayz/ai-model-benchmark). Tidak ada yang ditulis ke folder `C:`.
 
 ## Cara pakai
 
