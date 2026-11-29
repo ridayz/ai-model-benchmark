@@ -166,7 +166,23 @@ label,.font-weight-bold{color:var(--text)}
 .pill-unknown{color:var(--warn);background:rgba(255,191,71,.08);border-color:rgba(255,191,71,.2)}
 .cap{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);line-height:1;white-space:nowrap}
 .cap i{font-size:10px}.cap.on{color:#d7dadc}.cap.on i{color:var(--ok)}.cap.off{color:#555a5f}
-.row-check{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.row-check{
+  appearance:none;-webkit-appearance:none;margin:0;
+  width:16px;height:16px;border-radius:5px;
+  border:1px solid rgba(252,252,254,.22);
+  background:rgba(252,252,254,.04);
+  cursor:pointer;display:inline-grid;place-items:center;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),box-shadow .15s var(--ease);
+  vertical-align:middle;
+}
+.row-check:hover{border-color:rgba(200,255,0,.55);background:rgba(200,255,0,.08)}
+.row-check:checked{background:var(--accent);border-color:var(--accent)}
+.row-check:checked::after{
+  content:"";width:4px;height:8px;margin-top:-2px;
+  border:solid var(--accent-ink);border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+.row-check:focus-visible{outline:2px solid rgba(200,255,0,.5);outline-offset:2px}
 .log-empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:var(--r)}
 
 /* bench bar */
