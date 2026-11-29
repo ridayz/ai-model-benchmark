@@ -398,23 +398,60 @@ function charHash(id) {
   return h;
 }
 
+const LOBE_ICON_BASE = "vendor/icons";
+
+// Provider/model brand marks from LobeHub (monochrome, diwarnai putih lewat CSS).
+// Urutan penting: brand model dulu, OpenRouter paling akhir.
 const PUBLISHER_ICONS = [
-  { test: /nvidia/i, slug: "nvidia", label: "NVIDIA", color: "76B900" },
-  { test: /google|gemini|gemma|lyria/i, slug: "googlegemini", label: "Gemini", color: "8E75B2" },
-  { test: /deepseek/i, slug: "deepseek", label: "DeepSeek", color: "4D6BFE" },
-  { test: /anthropic|claude/i, slug: "anthropic", label: "Anthropic", color: "D4A574" },
-  { test: /openai|gpt|chatgpt/i, slug: "openai", label: "OpenAI", color: "FFFFFF" },
-  { test: /meta|llama/i, slug: "meta", label: "Meta", color: "0081FB" },
-  { test: /mistral/i, slug: "mistralai", label: "Mistral", color: "F7D046" },
-  { test: /qwen|alibaba/i, slug: "alibabacloud", label: "Alibaba", color: "FF6A00" },
-  { test: /microsoft|phi/i, slug: "microsoft", label: "Microsoft", color: "5E5E5E" },
-  { test: /baidu|ernie/i, slug: "baidu", label: "Baidu", color: "2932E1" },
-  { test: /cohere/i, slug: "cohere", label: "Cohere", color: "39594D" },
-  { test: /x-ai|grok/i, slug: "x", label: "xAI", color: "FFFFFF" },
-  { test: /amazon|nova/i, slug: "amazon", label: "Amazon", color: "FF9900" },
-  { test: /perplexity/i, slug: "perplexity", label: "Perplexity", color: "22B8CD" },
-  { test: /hugging ?face/i, slug: "huggingface", label: "Hugging Face", color: "FFD21E" },
-  { test: /openrouter/i, slug: "openrouter", label: "OpenRouter", color: "FFFFFF" },
+  { test: /nvidia/i, lobe: "nvidia", label: "NVIDIA" },
+  { test: /deepseek/i, lobe: "deepseek", label: "DeepSeek" },
+  { test: /anthropic|claude/i, lobe: "anthropic", label: "Anthropic" },
+  { test: /openai|chatgpt|(^|[\/\s-])gpt|davinci|(^|[\/\s-])o[134](-|$)/i, lobe: "openai", label: "OpenAI" },
+  { test: /meta|llama/i, lobe: "meta", label: "Meta" },
+  { test: /mistral/i, lobe: "mistral", label: "Mistral" },
+  { test: /qwen|alibaba|tongyi/i, lobe: "qwen", label: "Qwen" },
+  { test: /google|gemini|gemma|lyria|vertex/i, lobe: "gemini", label: "Gemini" },
+  { test: /microsoft|phi-|azure/i, lobe: "microsoft", label: "Microsoft" },
+  { test: /baidu|ernie/i, lobe: "baidu", label: "Baidu" },
+  { test: /cohere/i, lobe: "cohere", label: "Cohere" },
+  { test: /xai|x-ai|grok/i, lobe: "xai", label: "xAI" },
+  { test: /amazon|(^|[\/\s-])nova|bedrock/i, lobe: "aws", label: "Amazon" },
+  { test: /perplexity/i, lobe: "perplexity", label: "Perplexity" },
+  { test: /hugging ?face/i, lobe: "huggingface", label: "Hugging Face" },
+  { test: /bytedance|(^|[\/\s-])seed-|doubao/i, lobe: "bytedance", label: "ByteDance" },
+  { test: /tencent|hunyuan/i, lobe: "tencent", label: "Tencent" },
+  { test: /groq/i, lobe: "groq", label: "Groq" },
+  { test: /github/i, lobe: "github", label: "GitHub" },
+  { test: /cloudflare/i, lobe: "cloudflare", label: "Cloudflare" },
+  { test: /ollama/i, lobe: "ollama", label: "Ollama" },
+  { test: /elevenlabs/i, lobe: "elevenlabs", label: "ElevenLabs" },
+  { test: /moonshot|kimi/i, lobe: "moonshot", label: "Moonshot" },
+  { test: /zhipu|glm|chatglm/i, lobe: "zhipu", label: "Zhipu" },
+  { test: /minimax/i, lobe: "minimax", label: "MiniMax" },
+  { test: /stepfun|step-?[0-9]/i, lobe: "stepfun", label: "StepFun" },
+  { test: /internlm|shanghai ai/i, lobe: "internlm", label: "InternLM" },
+  { test: /baichuan/i, lobe: "baichuan", label: "Baichuan" },
+  { test: /01-ai|(^|[\/\s-])yi-|(^|[\/\s-])yi($|[\/\s.])/i, lobe: "yi", label: "01.AI" },
+  { test: /liquid/i, lobe: "liquid", label: "Liquid AI" },
+  { test: /ai21/i, lobe: "ai21", label: "AI21" },
+  { test: /upstage/i, lobe: "upstage", label: "Upstage" },
+  { test: /sambanova/i, lobe: "sambanova", label: "SambaNova" },
+  { test: /cerebras/i, lobe: "cerebras", label: "Cerebras" },
+  { test: /lm ?studio/i, lobe: "lmstudio", label: "LM Studio" },
+  { test: /stability|sdxl|stable-?diffusion/i, lobe: "stability", label: "Stability AI" },
+  { test: /midjourney/i, lobe: "midjourney", label: "Midjourney" },
+  { test: /runway/i, lobe: "runway", label: "Runway" },
+  { test: /recraft/i, lobe: "recraft", label: "Recraft" },
+  { test: /assemblyai/i, lobe: "assemblyai", label: "AssemblyAI" },
+  { test: /together/i, lobe: "together", label: "Together AI" },
+  { test: /fireworks/i, lobe: "fireworks", label: "Fireworks" },
+  { test: /replicate/i, lobe: "replicate", label: "Replicate" },
+  { test: /anyscale/i, lobe: "anyscale", label: "Anyscale" },
+  { test: /inclusion|lingsante/i, label: "InclusionAI", initials: "IA" },
+  { test: /aion-?labs/i, label: "AionLabs", initials: "AI" },
+  { test: /nous/i, label: "Nous Research", initials: "NR" },
+  { test: /deepgram/i, label: "Deepgram", initials: "DG" },
+  { test: /openrouter/i, lobe: "openrouter", label: "OpenRouter" },
 ];
 
 function publisherInfo(m) {
@@ -424,18 +461,28 @@ function publisherInfo(m) {
   const hay = `${id} ${provider} ${name}`;
   const hit = PUBLISHER_ICONS.find((p) => p.test.test(hay));
   const vendor = id.includes("/") ? id.split("/")[0] : provider || "model";
-  if (hit) return { ...hit, vendor };
-  return { slug: "", label: vendor, color: "9FA1A3", vendor };
+  if (hit) return { slug: hit.lobe || "", label: hit.label, initials: hit.initials || "", vendor };
+  const nice = vendor.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return { slug: "", label: nice || provider || "Model", initials: "", vendor };
+}
+
+function initialsFor(p) {
+  if (p.initials) return p.initials;
+  const parts = String(p.label || p.vendor || "AI").split(/[\s\-_.]+/).filter(Boolean);
+  if (parts.length > 1) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return (parts[0] || "AI").slice(0, 2).toUpperCase();
 }
 
 function publisherIconHTML(m, size = 18) {
   const p = publisherInfo(m);
   const label = esc(p.label);
+  const tile = Math.max(Number(size) + 6, 22);
+  const initials = esc(initialsFor(p));
   if (p.slug) {
-    const src = `https://cdn.simpleicons.org/${encodeURIComponent(p.slug)}/${p.color}`;
-    return `<img class="publisher-icon" src="${src}" alt="${label}" title="${label}" width="${size}" height="${size}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-grid'"><span class="publisher-fallback" title="${label}" style="display:none;width:${size}px;height:${size}px">${esc((p.vendor||"?").slice(0,2).toUpperCase())}</span>`;
+    const src = `${LOBE_ICON_BASE}/${encodeURIComponent(p.slug)}.svg`;
+    return `<span class="pub-tile" title="${label}"><img class="pub-img" src="${src}" alt="${label}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="pub-fallback" style="display:none">${initials}</span></span>`;
   }
-  return `<span class="publisher-fallback" title="${label}" style="width:${size}px;height:${size}px">${esc((p.vendor||"?").slice(0,2).toUpperCase())}</span>`;
+  return `<span class="pub-tile" title="${label}"><span class="pub-fallback" style="display:flex">${initials}</span></span>`;
 }
 
 function charInitials(id) {
@@ -474,8 +521,8 @@ function charPortrait(modelOrId, icon) {
   const id = typeof modelOrId === "string" ? modelOrId : (modelOrId?.id || "");
   const info = typeof modelOrId === "object" ? publisherInfo(modelOrId) : publisherInfo({ id });
   const logo = info.slug
-    ? `<img class="charcard-logo" src="https://cdn.simpleicons.org/${encodeURIComponent(info.slug)}/${info.color}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`
-    : `<span>${esc(charInitials(id))}</span>`;
+    ? `<img class="charcard-logo" src="${LOBE_ICON_BASE}/${encodeURIComponent(info.slug)}.svg" alt="" width="22" height="22" onerror="this.remove()">`
+    : `<span>${esc(info.initials || charInitials(id))}</span>`;
   return `<div class="charcard-portrait" aria-hidden="true">${logo}<i class="fas ${icon}"></i></div>`;
 }
 
