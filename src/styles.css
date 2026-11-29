@@ -283,7 +283,14 @@ img,svg,video,canvas{max-width:100%;height:auto}
 .model-search{width:min(220px,100%)}
 .sort-select{width:min(180px,100%)}
 .log-table-wrap,.table-responsive{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch}
-.log-table{min-width:920px}
+.log-table{min-width:920px;table-layout:fixed}
+.log-table th:nth-child(1),.log-table td:nth-child(1){width:52px}
+.log-table th:nth-child(2),.log-table td:nth-child(2){width:32%}
+.log-table th:nth-child(3),.log-table td:nth-child(3){width:15%}
+.log-table th:nth-child(4),.log-table td:nth-child(4){width:8%}
+.log-table th:nth-child(5),.log-table td:nth-child(5){width:9%}
+.log-table th:nth-child(6),.log-table td:nth-child(6){width:9%}
+.log-table th:nth-child(7),.log-table td:nth-child(7){width:auto}
 .arena-roster{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 .arena-bar{flex-wrap:wrap}
 .arena-bar-main{min-width:0;flex:1 1 260px}
