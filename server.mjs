@@ -143,22 +143,31 @@ function upsertApi(body) {
     throw Object.assign(new Error("Endpoint harus http:// atau https://"), { status: 400 });
   }
   const base = normalizeBase(endpoint);
-  const existing = store.apis.find((a) => a.endpoint === base);
+  const id = String(body?.id ?? "").trim();
+  const byId = id ? store.apis.find((a) => a.id === id) : null;
+  if (id && !byId) throw Object.assign(new Error("API tidak ditemukan."), { status: 404 });
+  const byEndpoint = store.apis.find((a) => a.endpoint === base);
+  if (byEndpoint && byId && byEndpoint.id !== byId.id) {
+    throw Object.assign(new Error("Endpoint sudah dipakai oleh API lain."), { status: 400 });
+  }
+  const existing = byId || byEndpoint || null;
   const nextKey = body.clearKey === true
     ? ""
     : typeof body.apiKey === "string" && body.apiKey.trim()
       ? body.apiKey.trim()
       : (existing?.apiKey ?? "");
+  const detected = detectEndpoint(base);
+  const nextName = String(body.name || "").trim();
   if (existing) {
+    existing.endpoint = base;
     existing.apiKey = nextKey;
-    const detected = detectEndpoint(base);
     existing.provider = detected.provider;
     existing.authMode = detected.authMode;
-    if (String(body.name || "").trim()) existing.name = String(body.name).trim();
+    if (nextName) existing.name = nextName;
     else if (!existing.name) existing.name = defaultName(base, detected.provider, store.apis);
     store.activeId = existing.id;
   } else {
-    const entry = makeEntry(base, nextKey, String(body.name || ""), store.apis);
+    const entry = makeEntry(base, nextKey, nextName, store.apis);
     store.apis.push(entry);
     store.activeId = entry.id;
   }
@@ -306,6 +315,14 @@ const server = createServer(async (req, res) => {
       store.activeId = id;
       saveStore();
       return send(res, 200, { ok: true, apis: store.apis.map(publicApi), activeId: id });
+    }
+
+    const single = pathname.match(/^\/api\/apis\/([^/]+)$/);
+    if (single && req.method === "GET") {
+      const id = decodeURIComponent(single[1]);
+      const api = store.apis.find((a) => a.id === id);
+      if (!api) return send(res, 404, { ok: false, error: "API tidak ditemukan." });
+      return send(res, 200, { ok: true, api: { ...publicApi(api), apiKey: api.apiKey || "" } });
     }
 
     const remove = pathname.match(/^\/api\/apis\/([^/]+)$/);

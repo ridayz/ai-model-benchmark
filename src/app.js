@@ -19,6 +19,7 @@ const state = {
   sort: "name",
   results: null,
   apis: [],
+  editingApiId: null,
   busy: false,
 };
 
@@ -143,10 +144,14 @@ async function saveConfig({ clearKey = false } = {}) {
     name: $("agentName").value.trim(),
     clearKey,
   };
+  if (state.editingApiId) payload.id = state.editingApiId;
   if (!clearKey) payload.apiKey = $("apiKey").value.trim();
   if (!payload.endpoint) return showAlert("warning", "Endpoint belum diisi.");
-  await api("/api/config", { method: "POST", body: JSON.stringify(payload) });
+  await api("/api/apis", { method: "POST", body: JSON.stringify(payload) });
   $("apiKey").value = "";
+  state.editingApiId = null;
+  const saveBtn = $("btnSave");
+  if (saveBtn) saveBtn.innerHTML = '<i class="fas fa-save mr-1"></i>Simpan &amp; Cek Model';
   await loadConfig({ autoLoad: false });
 }
 
@@ -181,6 +186,36 @@ async function loadApis() {
   }
 }
 
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showAlert("success", `${label} disalin.`, 2200);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    showAlert("success", `${label} disalin.`, 2200);
+  }
+}
+
+async function editApi(id) {
+  try {
+    const data = await api(`/api/apis/${encodeURIComponent(id)}`);
+    const a = data.api;
+    state.editingApiId = a.id;
+    $("endpoint").value = a.endpoint || "";
+    $("agentName").value = a.name || "";
+    $("apiKey").value = a.apiKey || "";
+    $("apiKey").type = "password";
+    const btn = $("btnSave");
+    if (btn) btn.innerHTML = '<i class="fas fa-save mr-1"></i>Simpan Perubahan';
+    showPanel("koneksi");
+    showAlert("info", `Mengedit API "${a.name || a.provider || "Custom"}". Ubah lalu simpan.`, 3500);
+  } catch (err) {
+    showAlert("danger", `Gagal memuat API: ${err.message}`);
+  }
+}
+
 function renderApis() {
   const list = state.apis;
   $("apiCount").textContent = String(list.length);
@@ -191,20 +226,26 @@ function renderApis() {
       <div class="col-xl-4 col-lg-6 mb-4">
         <div class="card api-card shadow-sm ${a.active ? "active" : ""}">
           <div class="card-body p-3">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="font-weight-bold text-gray-800">${esc(a.name || a.provider || "Custom")}</span>
+            <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+              <div style="min-width:0">
+                <div class="font-weight-bold text-gray-800 text-truncate" title="${esc(a.name || a.provider || "Custom")}">${esc(a.name || a.provider || "Custom")}</div>
+                <div class="small text-muted text-truncate" title="${esc(a.endpoint)}">${esc(a.endpoint)}</div>
+              </div>
               ${a.active ? '<span class="badge badge-primary">Aktif</span>' : ""}
             </div>
             <div class="small text-muted mb-3">
               ${a.hasKey ? "Kunci tersimpan" : "Tanpa kunci"} · ${esc(authLabel(a.authMode))}
               · model: ${a.cachedModels === null ? "belum dipindai" : fmt(a.cachedModels)}
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
               ${
                 a.active
                   ? ""
                   : `<button class="btn btn-sm btn-primary btn-use" data-id="${esc(a.id)}"><i class="fas fa-check mr-1"></i>Pakai</button>`
               }
+              <button class="btn btn-sm btn-outline-primary btn-edit" data-id="${esc(a.id)}"><i class="fas fa-pen mr-1"></i>Edit</button>
+              <button class="btn btn-sm btn-outline-secondary btn-copy-endpoint" data-endpoint="${esc(a.endpoint)}"><i class="fas fa-copy mr-1"></i>Endpoint</button>
+              <button class="btn btn-sm btn-outline-secondary btn-copy-key" data-id="${esc(a.id)}" ${a.hasKey ? "" : "disabled"}><i class="fas fa-key mr-1"></i>Key</button>
               <button class="btn btn-sm btn-outline-secondary btn-delete" data-id="${esc(a.id)}"><i class="fas fa-trash mr-1"></i>Hapus</button>
             </div>
           </div>
@@ -214,6 +255,22 @@ function renderApis() {
     .join("");
   for (const btn of $("apiList").querySelectorAll(".btn-use")) {
     btn.addEventListener("click", () => activateApi(btn.dataset.id));
+  }
+  for (const btn of $("apiList").querySelectorAll(".btn-edit")) {
+    btn.addEventListener("click", () => editApi(btn.dataset.id));
+  }
+  for (const btn of $("apiList").querySelectorAll(".btn-copy-endpoint")) {
+    btn.addEventListener("click", () => copyText(btn.dataset.endpoint || "", "Endpoint"));
+  }
+  for (const btn of $("apiList").querySelectorAll(".btn-copy-key")) {
+    btn.addEventListener("click", async () => {
+      try {
+        const data = await api(`/api/apis/${encodeURIComponent(btn.dataset.id)}`);
+        const key = data.api?.apiKey || "";
+        if (!key) return showAlert("warning", "API key tidak tersimpan.");
+        await copyText(key, "API key");
+      } catch (err) { showAlert("danger", `Gagal menyalin key: ${err.message}`); }
+    });
   }
   for (const btn of $("apiList").querySelectorAll(".btn-delete")) {
     btn.addEventListener("click", () => deleteApi(btn.dataset.id));
@@ -862,6 +919,11 @@ function bindEvents() {
       return;
     }
     if (value === "__add") {
+      state.editingApiId = null;
+      $("endpoint").value = "";
+      $("agentName").value = "";
+      $("apiKey").value = "";
+      const saveBtn = $("btnSave"); if (saveBtn) saveBtn.innerHTML = '<i class="fas fa-save mr-1"></i>Simpan &amp; Cek Model';
       showPanel("koneksi");
       const active = state.apis.find((a) => a.active);
       e.target.value = state.agentMode === "all" ? "__all" : (active?.id || "");
