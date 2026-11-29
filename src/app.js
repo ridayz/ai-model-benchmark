@@ -501,6 +501,7 @@ function modelCard(m, i) {
     <td class="col-check"><input class="row-check model-check" type="checkbox" id="chk-${i}" data-key="${esc(key)}" ${checked ? "checked" : ""}></td>
     <td class="col-model">
       <div class="model-name-wrap">
+        ${publisherIconHTML(m,20)}
         <div class="model-name-block">
           <div class="model-name" title="${esc(m.id)}">${esc(m.name || m.id)}</div>
           <span class="model-id-sub">${esc(m.id)}</span>
