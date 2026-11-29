@@ -400,58 +400,57 @@ function charHash(id) {
 
 const LOBE_ICON_BASE = "vendor/icons";
 
-// Provider/model brand marks from LobeHub (monochrome, diwarnai putih lewat CSS).
-// Urutan penting: brand model dulu, OpenRouter paling akhir.
+// Logo brand AI dari LobeHub (self-hosted di vendor/icons) + warna brand.
 const PUBLISHER_ICONS = [
-  { test: /nvidia/i, lobe: "nvidia", label: "NVIDIA" },
-  { test: /deepseek/i, lobe: "deepseek", label: "DeepSeek" },
-  { test: /anthropic|claude/i, lobe: "anthropic", label: "Anthropic" },
-  { test: /openai|chatgpt|(^|[\/\s-])gpt|davinci|(^|[\/\s-])o[134](-|$)/i, lobe: "openai", label: "OpenAI" },
-  { test: /meta|llama/i, lobe: "meta", label: "Meta" },
-  { test: /mistral/i, lobe: "mistral", label: "Mistral" },
-  { test: /qwen|alibaba|tongyi/i, lobe: "qwen", label: "Qwen" },
-  { test: /google|gemini|gemma|lyria|vertex/i, lobe: "gemini", label: "Gemini" },
-  { test: /microsoft|phi-|azure/i, lobe: "microsoft", label: "Microsoft" },
-  { test: /baidu|ernie/i, lobe: "baidu", label: "Baidu" },
-  { test: /cohere/i, lobe: "cohere", label: "Cohere" },
-  { test: /xai|x-ai|grok/i, lobe: "xai", label: "xAI" },
-  { test: /amazon|(^|[\/\s-])nova|bedrock/i, lobe: "aws", label: "Amazon" },
-  { test: /perplexity/i, lobe: "perplexity", label: "Perplexity" },
-  { test: /hugging ?face/i, lobe: "huggingface", label: "Hugging Face" },
-  { test: /bytedance|(^|[\/\s-])seed-|doubao/i, lobe: "bytedance", label: "ByteDance" },
-  { test: /tencent|hunyuan/i, lobe: "tencent", label: "Tencent" },
-  { test: /groq/i, lobe: "groq", label: "Groq" },
-  { test: /github/i, lobe: "github", label: "GitHub" },
-  { test: /cloudflare/i, lobe: "cloudflare", label: "Cloudflare" },
-  { test: /ollama/i, lobe: "ollama", label: "Ollama" },
-  { test: /elevenlabs/i, lobe: "elevenlabs", label: "ElevenLabs" },
-  { test: /moonshot|kimi/i, lobe: "moonshot", label: "Moonshot" },
-  { test: /zhipu|glm|chatglm/i, lobe: "zhipu", label: "Zhipu" },
-  { test: /minimax/i, lobe: "minimax", label: "MiniMax" },
-  { test: /stepfun|step-?[0-9]/i, lobe: "stepfun", label: "StepFun" },
-  { test: /internlm|shanghai ai/i, lobe: "internlm", label: "InternLM" },
-  { test: /baichuan/i, lobe: "baichuan", label: "Baichuan" },
-  { test: /01-ai|(^|[\/\s-])yi-|(^|[\/\s-])yi($|[\/\s.])/i, lobe: "yi", label: "01.AI" },
-  { test: /liquid/i, lobe: "liquid", label: "Liquid AI" },
-  { test: /ai21/i, lobe: "ai21", label: "AI21" },
-  { test: /upstage/i, lobe: "upstage", label: "Upstage" },
-  { test: /sambanova/i, lobe: "sambanova", label: "SambaNova" },
-  { test: /cerebras/i, lobe: "cerebras", label: "Cerebras" },
-  { test: /lm ?studio/i, lobe: "lmstudio", label: "LM Studio" },
-  { test: /stability|sdxl|stable-?diffusion/i, lobe: "stability", label: "Stability AI" },
-  { test: /midjourney/i, lobe: "midjourney", label: "Midjourney" },
-  { test: /runway/i, lobe: "runway", label: "Runway" },
-  { test: /recraft/i, lobe: "recraft", label: "Recraft" },
-  { test: /assemblyai/i, lobe: "assemblyai", label: "AssemblyAI" },
-  { test: /together/i, lobe: "together", label: "Together AI" },
-  { test: /fireworks/i, lobe: "fireworks", label: "Fireworks" },
-  { test: /replicate/i, lobe: "replicate", label: "Replicate" },
-  { test: /anyscale/i, lobe: "anyscale", label: "Anyscale" },
-  { test: /inclusion|lingsante/i, label: "InclusionAI", initials: "IA" },
-  { test: /aion-?labs/i, label: "AionLabs", initials: "AI" },
-  { test: /nous/i, label: "Nous Research", initials: "NR" },
-  { test: /deepgram/i, label: "Deepgram", initials: "DG" },
-  { test: /openrouter/i, lobe: "openrouter", label: "OpenRouter" },
+  { test: /nvidia/i, lobe: "nvidia", label: "NVIDIA", color: "#76B900" },
+  { test: /deepseek/i, lobe: "deepseek", label: "DeepSeek", color: "#4D6BFE" },
+  { test: /anthropic|claude/i, lobe: "anthropic", label: "Anthropic", color: "#D4A574" },
+  { test: /openai|chatgpt|(^|[\/\s-])gpt|davinci|(^|[\/\s-])o[134](-|$)/i, lobe: "openai", label: "OpenAI", color: "#FCFCFE" },
+  { test: /meta|llama/i, lobe: "meta", label: "Meta", color: "#0866FF" },
+  { test: /mistral/i, lobe: "mistral", label: "Mistral", color: "#FA520F" },
+  { test: /qwen|alibaba|tongyi/i, lobe: "qwen", label: "Qwen", color: "#8B7BFF" },
+  { test: /google|gemini|gemma|lyria|vertex/i, lobe: "gemini", label: "Gemini", color: "#A78BFA" },
+  { test: /microsoft|phi-|azure/i, lobe: "microsoft", label: "Microsoft", color: "#00A4EF" },
+  { test: /baidu|ernie/i, lobe: "baidu", label: "Baidu", color: "#4E6BFF" },
+  { test: /cohere/i, lobe: "cohere", label: "Cohere", color: "#6EE7C7" },
+  { test: /xai|x-ai|grok/i, lobe: "xai", label: "xAI", color: "#FCFCFE" },
+  { test: /amazon|(^|[\/\s-])nova|bedrock/i, lobe: "aws", label: "Amazon", color: "#FF9900" },
+  { test: /perplexity/i, lobe: "perplexity", label: "Perplexity", color: "#22B8CD" },
+  { test: /hugging ?face/i, lobe: "huggingface", label: "Hugging Face", color: "#FFD21E" },
+  { test: /bytedance|(^|[\/\s-])seed-|doubao/i, lobe: "bytedance", label: "ByteDance", color: "#5AA9FF" },
+  { test: /tencent|hunyuan/i, lobe: "tencent", label: "Tencent", color: "#4DA6FF" },
+  { test: /groq/i, lobe: "groq", label: "Groq", color: "#F55036" },
+  { test: /github/i, lobe: "github", label: "GitHub", color: "#FCFCFE" },
+  { test: /cloudflare/i, lobe: "cloudflare", label: "Cloudflare", color: "#F38020" },
+  { test: /ollama/i, lobe: "ollama", label: "Ollama", color: "#FCFCFE" },
+  { test: /elevenlabs/i, lobe: "elevenlabs", label: "ElevenLabs", color: "#FCFCFE" },
+  { test: /moonshot|kimi/i, lobe: "moonshot", label: "Moonshot", color: "#FCFCFE" },
+  { test: /zhipu|glm|chatglm/i, lobe: "zhipu", label: "Zhipu", color: "#3859FF" },
+  { test: /minimax/i, lobe: "minimax", label: "MiniMax", color: "#E73562" },
+  { test: /stepfun|step-?[0-9]/i, lobe: "stepfun", label: "StepFun", color: "#1E88E5" },
+  { test: /internlm|shanghai ai/i, lobe: "internlm", label: "InternLM", color: "#1E88E5" },
+  { test: /baichuan/i, lobe: "baichuan", label: "Baichuan", color: "#FF6A00" },
+  { test: /01-ai|(^|[\/\s-])yi-|(^|[\/\s-])yi($|[\/\s.])/i, lobe: "yi", label: "01.AI", color: "#00C2FF" },
+  { test: /liquid/i, lobe: "liquid", label: "Liquid AI", color: "#41D18F" },
+  { test: /ai21/i, lobe: "ai21", label: "AI21", color: "#FF6B7B" },
+  { test: /upstage/i, lobe: "upstage", label: "Upstage", color: "#A78BFA" },
+  { test: /sambanova/i, lobe: "sambanova", label: "SambaNova", color: "#FF8A00" },
+  { test: /cerebras/i, lobe: "cerebras", label: "Cerebras", color: "#F97316" },
+  { test: /lm ?studio/i, lobe: "lmstudio", label: "LM Studio", color: "#7CC4FF" },
+  { test: /stability|sdxl|stable-?diffusion/i, lobe: "stability", label: "Stability AI", color: "#A78BFA" },
+  { test: /midjourney/i, lobe: "midjourney", label: "Midjourney", color: "#FCFCFE" },
+  { test: /runway/i, lobe: "runway", label: "Runway", color: "#FCFCFE" },
+  { test: /recraft/i, lobe: "recraft", label: "Recraft", color: "#FCFCFE" },
+  { test: /assemblyai/i, lobe: "assemblyai", label: "AssemblyAI", color: "#7CC4FF" },
+  { test: /together/i, lobe: "together", label: "Together AI", color: "#0F6FFF" },
+  { test: /fireworks/i, lobe: "fireworks", label: "Fireworks", color: "#FF5A1F" },
+  { test: /replicate/i, lobe: "replicate", label: "Replicate", color: "#FCFCFE" },
+  { test: /anyscale/i, lobe: "anyscale", label: "Anyscale", color: "#7CC4FF" },
+  { test: /inclusion|lingsante/i, label: "InclusionAI", initials: "IA", color: "#7CC4FF" },
+  { test: /aion-?labs/i, label: "AionLabs", initials: "AI", color: "#C8FF00" },
+  { test: /nous/i, label: "Nous Research", initials: "NR", color: "#7CC4FF" },
+  { test: /deepgram/i, label: "Deepgram", initials: "DG", color: "#13EF93" },
+  { test: /openrouter/i, lobe: "openrouter", label: "OpenRouter", color: "#FCFCFE" },
 ];
 
 function publisherInfo(m) {
@@ -461,9 +460,9 @@ function publisherInfo(m) {
   const hay = `${id} ${provider} ${name}`;
   const hit = PUBLISHER_ICONS.find((p) => p.test.test(hay));
   const vendor = id.includes("/") ? id.split("/")[0] : provider || "model";
-  if (hit) return { slug: hit.lobe || "", label: hit.label, initials: hit.initials || "", vendor };
+  if (hit) return { slug: hit.lobe || "", label: hit.label, initials: hit.initials || "", color: hit.color || "#9FA1A3", vendor };
   const nice = vendor.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  return { slug: "", label: nice || provider || "Model", initials: "", vendor };
+  return { slug: "", label: nice || provider || "Model", initials: "", color: "#9FA1A3", vendor };
 }
 
 function initialsFor(p) {
@@ -473,16 +472,15 @@ function initialsFor(p) {
   return (parts[0] || "AI").slice(0, 2).toUpperCase();
 }
 
-function publisherIconHTML(m, size = 18) {
+function publisherIconHTML(m) {
   const p = publisherInfo(m);
   const label = esc(p.label);
-  const tile = Math.max(Number(size) + 6, 22);
   const initials = esc(initialsFor(p));
   if (p.slug) {
     const src = `${LOBE_ICON_BASE}/${encodeURIComponent(p.slug)}.svg`;
-    return `<span class="pub-tile" title="${label}"><img class="pub-img" src="${src}" alt="${label}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="pub-fallback" style="display:none">${initials}</span></span>`;
+    return `<span class="pub-tile" title="${label}" style="--brand:${p.color}"><span class="pub-mask" style="--icon:url('${src}')" aria-hidden="true"></span></span>`;
   }
-  return `<span class="pub-tile" title="${label}"><span class="pub-fallback" style="display:flex">${initials}</span></span>`;
+  return `<span class="pub-tile" title="${label}" style="--brand:${p.color}"><span class="pub-fallback">${initials}</span></span>`;
 }
 
 function charInitials(id) {
@@ -521,7 +519,7 @@ function charPortrait(modelOrId, icon) {
   const id = typeof modelOrId === "string" ? modelOrId : (modelOrId?.id || "");
   const info = typeof modelOrId === "object" ? publisherInfo(modelOrId) : publisherInfo({ id });
   const logo = info.slug
-    ? `<img class="charcard-logo" src="${LOBE_ICON_BASE}/${encodeURIComponent(info.slug)}.svg" alt="" width="22" height="22" onerror="this.remove()">`
+    ? `<span class="charcard-logo" style="--brand:${info.color};--icon:url('${LOBE_ICON_BASE}/${encodeURIComponent(info.slug)}.svg')"></span>`
     : `<span>${esc(info.initials || charInitials(id))}</span>`;
   return `<div class="charcard-portrait" aria-hidden="true">${logo}<i class="fas ${icon}"></i></div>`;
 }
