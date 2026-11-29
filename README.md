@@ -4,7 +4,7 @@
 | --- | --- |
 | **Status** | `review` |
 | **Created** | 2026-11-28 |
-| **Last touched** | 2026-11-28 |
+| **Last touched** | 2026-11-29 |
 
 ## Purpose
 
@@ -45,7 +45,7 @@ npm start          # buka http://127.0.0.1:4781
 npm test           # tes logika normalisasi & scoring
 ```
 
-Kalau PowerShell menolak `npm.ps1` karena execution policy, pakai `npm.cmd start` / `npm.cmd test` (atau langsung `node server.mjs` dan `node --test tests/upstream.test.mjs`). Tidak perlu `-ExecutionPolicy Bypass`.
+Kalau PowerShell menolak `npm.ps1` karena execution policy, pakai `npm.cmd start` / `npm.cmd test` (atau langsung `node server.mjs` dan `node --test tests/*.test.mjs`). Tidak perlu `-ExecutionPolicy Bypass`.
 
 Semua file ada di `H:\Dev.Team\projects\ai-model-benchmark` (repo: https://github.com/ridayz/ai-model-benchmark). Tidak ada yang ditulis ke folder `C:`.
 
@@ -59,7 +59,25 @@ Semua file ada di `H:\Dev.Team\projects\ai-model-benchmark` (repo: https://githu
    - Cerebras: `https://api.cerebras.ai/v1`
    - Together: `https://api.together.xyz/v1`
    - NVIDIA NIM: `https://integrate.api.nvidia.com/v1`
-   - Ollama lokal: `http://127.0.0.1:11434/v1`
+- Ollama lokal: `http://127.0.0.1:11434/v1`
+- **OpenCode (gratis)**: `opencode://local` — tombol preset **OpenCode — gratis** di panel Koneksi. Tidak perlu API key; memakai CLI `opencode` yang terpasang di mesin ini. Butuh `opencode auth login` (sesi gratis/free tier), dan kuota gratis harian OpenCode tidak boleh habis. Set `OPENCODE_BIN` kalau CLI tidak ketemu otomatis.
+
+### Catatan mode `opencode://local`
+
+Model free milik provider `opencode` **tidak bisa dipanggil langsung** dari luar klien OpenCode (request ke `opencode.ai/inference/...` kena `429 FreeUsageLimitError`). Jadi jalur ini memakai CLI resmi:
+
+```text
+opencode models --verbose opencode   -> katalog + metadata
+opencode run --format json -m <m>    -> event JSON per langkah
+```
+
+Konsekuensi yang perlu diketahui sebelum membandingkan hasil:
+
+- **Yang diukur adalah runtime agent OpenCode**, bukan request mentah ke model: system prompt + tool milik OpenCode ikut (percobaan terukur ~13.8k token input untuk prompt pendek). Skor/latency jadi tidak apple-to-apple dengan agen API biasa; perbandingan antar-model **dalam agen yang sama** tetap adil.
+- **Latency dihitung dari timestamp event**, sehingga startup CLI (~1-3 s) tidak ikut terhitung. TTFT (`ttftMs`) tersedia di hasil tapi tidak ditampilkan di tabel.
+- **Kuota gratis harian** OpenCode dipakai dua kali per model (generate + pembuatan judul sesi oleh OpenCode sendiri). Kalau kuota habis, model `opencode/*` gagal dengan pesan `Free usage limit reached`.
+- Model free OpenCode ditandai **harga 0** dan filter **Gratis**; daftarnya ikut berubah mengikuti `opencode models opencode`.
+- **OpenCode Zen** (endpoint `https://opencode.ai/inference/v1` + API key Console) adalah jalur **berbayar** (pay-as-you-go/Go). Berbeda dengan preset `opencode://local` yang gratis.
 2. Isi API key (opsional untuk endpoint lokal), klik **Simpan & Cek Model**. **Provider dan mode auth terdeteksi otomatis dari host endpoint** — tidak perlu memilih preset atau bearer/x-api-key. Host yang belum dikenal memakai Bearer; endpoint `localhost`/`127.0.0.1` memakai tanpa auth. Label hasil deteksi muncul di bawah kolom endpoint.
 3. Di **Daftar Model** (menu paling atas), pakai filter **Semua / Gratis / Berbayar / Dipilih**, cari nama, lalu centang model. Tombol **Pilih semua gratis** tersedia.
 4. Masih di panel **Daftar Model**, bar benchmark ada di **paling atas** dan bersifat **sticky** (tetap terlihat saat menggulir daftar model): pilih mode **Dipilih** atau **Semua sesuai filter**, lalu klik **Jalankan Benchmark**. Prompt dan kata kunci disembunyikan di `<details>` opsional — memakai nilai bawaan juga cukup, buka saja kalau mau diubah. Label "N model akan di-benchmark" dihitung otomatis dari mode + filter (pencarian tidak membatasi).
@@ -102,7 +120,8 @@ src/
   app.js                   logika UI, filter, checkbox, render hasil
   vendor/                  SB Admin 2 CSS + Font Awesome (lokal, tanpa CDN)
 scripts/lib/upstream.mjs   klien OpenAI-compatible, normalisasi, scoring
-tests/upstream.test.mjs    tes murni (node --test)
+scripts/lib/opencode-bridge.mjs  bridge gratis ke CLI OpenCode lokal (opencode://local)
+tests/*.test.mjs           tes murni (node --test tests/*.test.mjs)
 config.example.json        contoh konfigurasi
 config.local.json          port + id API aktif (gitignored)
 data/apis.json             daftar API + kunci + cache model (gitignored)

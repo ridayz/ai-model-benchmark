@@ -952,6 +952,45 @@ function bindEvents() {
     }
   });
   $("btnReload").addEventListener("click", () => loadModels(true));
+  const presets = $("endpointPresets");
+  if (presets) {
+    presets.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-endpoint]");
+      if (!chip) return;
+      const isOpencode = /^opencode:\/\//i.test(chip.dataset.endpoint);
+      $("endpoint").value = chip.dataset.endpoint;
+      if (chip.dataset.name) $("agentName").value = chip.dataset.name;
+      $("agentName").dataset.touched = "1";
+      $("apiKey").value = "";
+      $("apiKey").disabled = isOpencode;
+      $("apiKey").placeholder = isOpencode
+        ? "Tidak perlu API key — pakai sesi OpenCode di mesin ini"
+        : "Copas API key di sini";
+      const label = $("detectedLabel");
+      if (label) {
+        label.textContent = isOpencode
+          ? "Terdeteksi: OpenCode (lokal) · tanpa API key · model free via runtime OpenCode"
+          : "Provider dan mode auth terdeteksi otomatis dari host endpoint.";
+      }
+      showAlert(
+        "info",
+        isOpencode
+          ? "OpenCode lokal: model free dijalankan lewat CLI OpenCode, jadi latency mengukur runtime agent OpenCode (bukan request mentah)."
+          : "Isi API key lalu simpan.",
+        7000,
+      );
+    });
+  }
+  $("endpoint").addEventListener("input", (e) => {
+    const isOpencode = /^opencode:\/\//i.test(e.target.value.trim());
+    $("apiKey").disabled = isOpencode;
+    if (isOpencode) {
+      $("apiKey").value = "";
+      $("apiKey").placeholder = "Tidak perlu API key — pakai sesi OpenCode di mesin ini";
+    } else if (!$("apiKey").value) {
+      $("apiKey").placeholder = "Copas API key di sini";
+    }
+  });
   $("btnRefreshApis").addEventListener("click", loadApis);
   $("agentSelect").addEventListener("change", async (e) => {
     const value = e.target.value;

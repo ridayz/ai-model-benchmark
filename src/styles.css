@@ -387,3 +387,9 @@ body,#wrapper,#wrapper #content-wrapper,#content-wrapper,#content,#wrapper #cont
 .model-name-wrap .model-name-block{min-width:0}
 
 .charcard-logo{width:22px;height:22px;display:block;background:var(--brand,#cfd6dd);-webkit-mask-image:var(--icon);mask-image:var(--icon);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+
+.endpoint-presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip-preset{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:500;line-height:1.4;color:var(--muted);background:transparent;border:1px solid var(--line);cursor:pointer;transition:all var(--t)}
+.chip-preset:hover{color:var(--accent);background:rgba(200,255,0,.06);border-color:rgba(200,255,0,.28)}
+.chip-preset i{font-size:10px}
+.chip-preset:focus-visible{outline:2px solid rgba(200,255,0,.5);outline-offset:2px}

@@ -2,6 +2,14 @@
 // Tidak ada dependency. Dipakai oleh server lokal sehingga API key tidak pernah
 // dikirim ke browser.
 
+import {
+  OPENCODE_ENDPOINT,
+  OPENCODE_PROVIDER,
+  isOpencodeEndpoint,
+  listOpencodeModels,
+  benchmarkViaOpencode,
+} from "./opencode-bridge.mjs";
+
 export const DEFAULT_PROMPT = `Jawab ketiga bagian ini dengan singkat dan jelas:
 1. Apa perbedaan utama TCP dan UDP? Sertakan kata kunci connectionless.
 2. Tulis fungsi Python bernama fib(n) yang mengembalikan bilangan Fibonacci ke-n.
@@ -19,6 +27,7 @@ export function clamp(n, min, max) {
 
 export function normalizeBase(input) {
   let s = String(input ?? "").trim().replace(/\/+$/, "");
+  if (isOpencodeEndpoint(s)) return OPENCODE_ENDPOINT;
   if (s.endsWith("/chat/completions")) s = s.slice(0, -"/chat/completions".length);
   if (s.endsWith("/models")) s = s.slice(0, -"/models".length);
   return s.replace(/\/+$/, "");
@@ -55,6 +64,7 @@ const PROVIDER_HOSTS = [
 
 export function detectEndpoint(endpoint) {
   if (!endpoint) return { provider: "", authMode: "none" };
+  if (isOpencodeEndpoint(endpoint)) return { provider: OPENCODE_PROVIDER, authMode: "none" };
   let host;
   try {
     host = new URL(normalizeBase(endpoint)).hostname.toLowerCase();
@@ -305,6 +315,7 @@ async function enrichModels(models, endpoint) {
 
 export async function fetchModels(config) {
   const endpoint = normalizeBase(config?.endpoint);
+  if (isOpencodeEndpoint(endpoint)) return listOpencodeModels();
   if (!/^https?:\/\//i.test(endpoint)) {
     throw new Error("Endpoint belum valid. Isi dengan URL seperti https://openrouter.ai/api/v1");
   }
@@ -335,6 +346,9 @@ export async function chatCompletion(
   { model, prompt, maxTokens = 2048, temperature = 0, timeoutMs = 120000 } = {},
 ) {
   const endpoint = normalizeBase(config?.endpoint);
+  if (isOpencodeEndpoint(endpoint)) {
+    return benchmarkViaOpencode({ model, prompt, timeoutMs });
+  }
   const started = performance.now();
   try {
     const data = await requestJson(`${endpoint}/chat/completions`, {

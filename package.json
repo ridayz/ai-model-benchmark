@@ -6,7 +6,7 @@
   "description": "Dashboard lokal untuk memindai model AI dari endpoint apa pun, memilih yang gratis, dan membenchmarknya",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/upstream.test.mjs"
+    "test": "node --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -81,6 +81,14 @@
               <div class="col-lg-8">
                 <div class="form-group">
                   <label for="endpoint">Endpoint (base URL)</label>
+                  <div class="endpoint-presets mb-2" id="endpointPresets">
+                    <button type="button" class="chip-preset" data-endpoint="opencode://local" data-name="OpenCode (gratis)">
+                      <i class="fas fa-bolt" aria-hidden="true"></i> OpenCode — gratis
+                    </button>
+                    <button type="button" class="chip-preset" data-endpoint="https://openrouter.ai/api/v1" data-name="OpenRouter">
+                      <i class="fas fa-route" aria-hidden="true"></i> OpenRouter
+                    </button>
+                  </div>
                   <input type="text" class="form-control form-control-sm" id="endpoint" placeholder="https://openrouter.ai/api/v1" autocomplete="off" spellcheck="false">
                   <small class="form-text text-muted" id="detectedLabel">Provider dan mode auth terdeteksi otomatis dari host endpoint.</small>
                 </div>

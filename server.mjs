@@ -35,7 +35,7 @@ function defaultName(endpoint, provider, apis = []) {
   } catch {
     host = "";
   }
-  const base = host || provider || "Agent";
+  const base = /^opencode:\/\//i.test(String(endpoint ?? "")) ? "OpenCode" : host || provider || "Agent";
   const used = new Set(apis.map((a) => a.name));
   let name = base;
   let n = 2;
@@ -133,14 +133,15 @@ function publicActive() {
 function upsertApi(body) {
   const endpoint = String(body?.endpoint ?? "").trim();
   if (!endpoint) throw Object.assign(new Error("Endpoint belum diisi."), { status: 400 });
+  const isOpencode = /^opencode:\/\//i.test(endpoint);
   let parsed;
   try {
     parsed = new URL(endpoint);
   } catch {
     throw Object.assign(new Error("Endpoint bukan URL yang valid."), { status: 400 });
   }
-  if (!/^https?:$/.test(parsed.protocol)) {
-    throw Object.assign(new Error("Endpoint harus http:// atau https://"), { status: 400 });
+  if (!isOpencode && !/^https?:$/.test(parsed.protocol)) {
+    throw Object.assign(new Error("Endpoint harus http://, https://, atau opencode://local"), { status: 400 });
   }
   const base = normalizeBase(endpoint);
   const id = String(body?.id ?? "").trim();
