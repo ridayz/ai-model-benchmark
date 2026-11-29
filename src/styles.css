@@ -141,15 +141,15 @@ label,.font-weight-bold{color:var(--text)}
 .log-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .log-table th{
   position:sticky;top:0;z-index:1;background:var(--bg-soft);color:var(--muted);font-size:12px;font-weight:500;
-  text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap;
+  text-align:left;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap;
 }
-.log-table td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.log-table td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
 .log-table tbody tr:hover{background:var(--bg-hover)}
 .log-table tbody tr.is-selected{background:rgba(200,255,0,.04)}
 .log-table tbody tr:last-child td{border-bottom:0}
 .log-table .col-check{width:52px;text-align:center}
 .log-table td.col-model{min-width:320px;white-space:normal}
-.log-table th.col-model{padding-left:44px}
+.log-table th.col-model{padding-left:40px}
 .log-table .col-provider{min-width:170px}
 .log-table td.col-num{font-family:var(--font-mono);font-size:12px;color:#d7dadc;font-variant-numeric:tabular-nums}
 .log-table td.col-caps{width:240px;min-width:200px;white-space:normal}
@@ -283,10 +283,10 @@ img,svg,video,canvas{max-width:100%;height:auto}
 .model-search{width:min(220px,100%)}
 .sort-select{width:min(180px,100%)}
 .log-table-wrap,.table-responsive{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch}
-.log-table{min-width:920px;table-layout:fixed}
-.log-table th:nth-child(1),.log-table td:nth-child(1){width:52px}
-.log-table th:nth-child(2),.log-table td:nth-child(2){width:32%}
-.log-table th:nth-child(3),.log-table td:nth-child(3){width:15%}
+.log-table{min-width:840px;table-layout:fixed}
+.log-table th:nth-child(1),.log-table td:nth-child(1){width:46px}
+.log-table th:nth-child(2),.log-table td:nth-child(2){width:27%}
+.log-table th:nth-child(3),.log-table td:nth-child(3){width:14%}
 .log-table th:nth-child(4),.log-table td:nth-child(4){width:8%}
 .log-table th:nth-child(5),.log-table td:nth-child(5){width:9%}
 .log-table th:nth-child(6),.log-table td:nth-child(6){width:9%}
